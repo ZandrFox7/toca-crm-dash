@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comentarios — Dashify Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@0.309.0/dist/umd/lucide.js"></script>
+  <style>
+    /* Estilos especificos de comentarios */
+    .review-card {
+      display: flex;
+      gap: 16px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--color-border-light);
+    }
+    .review-card:last-child { border-bottom: none; }
+    .review-card__avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .review-card__body { flex: 1; min-width: 0; }
+    .review-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .review-card__name { font-size: 13px; font-weight: 700; color: var(--color-text); }
+    .review-card__date { font-size: 11px; color: var(--color-text-light); }
+    .review-card__product { font-size: 11px; color: var(--color-primary); font-weight: 600; margin-bottom: 6px; }
+    .review-card__stars { display: flex; gap: 2px; margin-bottom: 8px; }
+    .review-card__stars svg { width: 14px; height: 14px; }
+    .review-card__stars .star-filled { color: #f59e0b; fill: #f59e0b; }
+    .review-card__stars .star-empty { color: var(--color-border); }
+    .review-card__text { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+    .review-card__actions { display: flex; gap: 8px; margin-top: 10px; }
+    .review-card__action-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 500;
+      border: 1px solid var(--color-border); background: transparent;
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: all 0.2s;
+    }
+    .review-card__action-btn:hover { background: var(--color-primary-light); color: var(--color-primary); border-color: var(--color-primary-glow); }
+    .review-card__action-btn svg { width: 13px; height: 13px; }
+    .review-card__action-btn--danger:hover { background: rgba(239,68,68,0.1); color: var(--color-danger); border-color: rgba(239,68,68,0.3); }
+
+    .rating-summary { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .rating-big { text-align: center; }
+    .rating-big__number { font-size: 42px; font-weight: 800; color: var(--color-text); line-height: 1; letter-spacing: -2px; }
+    .rating-big__stars { display: flex; gap: 2px; justify-content: center; margin: 6px 0 4px; }
+    .rating-big__stars svg { width: 18px; height: 18px; color: #f59e0b; fill: #f59e0b; }
+    .rating-big__count { font-size: 11px; color: var(--color-text-light); }
+    .rating-bars { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 6px; }
+    .rating-bar-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .rating-bar-row__label { width: 14px; text-align: right; font-weight: 600; color: var(--color-text-secondary); }
+    .rating-bar-row__bar { flex: 1; height: 8px; background: var(--color-border-light); border-radius: 4px; overflow: hidden; }
+    .rating-bar-row__fill { height: 100%; border-radius: 4px; background: #f59e0b; }
+    .rating-bar-row__count { width: 30px; font-size: 11px; color: var(--color-text-light); }
+
+    @media (max-width: 640px) {
+      .review-card { flex-direction: column; gap: 10px; }
+      .review-card__avatar { width: 36px; height: 36px; font-size: 11px; }
+      .rating-summary { flex-direction: column; align-items: stretch; gap: 16px; }
+      .rating-big { display: flex; align-items: center; gap: 12px; }
+      .rating-big__number { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="sidebar__title">Dashify</span>
+    </div>
+    <div class="sidebar__divider"></div>
+    <span class="sidebar__section-label">GENERAL</span>
+    <nav class="sidebar__nav">
+      <a href="index.html" class="sidebar__link" data-tooltip="Dashboard" data-page="index"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+      <a href="analiticas.html" class="sidebar__link" data-tooltip="Analiticas" data-page="analiticas"><i data-lucide="bar-chart-3"></i><span>Analiticas</span></a>
+      <a href="reportes.html" class="sidebar__link" data-tooltip="Reportes" data-page="reportes"><i data-lucide="file-text"></i><span>Reportes</span></a>
+      <a href="calendario.html" class="sidebar__link" data-tooltip="Calendario" data-page="calendario"><i data-lucide="calendar"></i><span>Calendario</span></a>
+    </nav>
+    <span class="sidebar__section-label">CATALOGO</span>
+    <nav class="sidebar__nav">
+      <a href="productos.html" class="sidebar__link" data-tooltip="Productos" data-page="productos"><i data-lucide="package"></i><span>Productos</span></a>
+      <a href="inventario.html" class="sidebar__link" data-tooltip="Inventario" data-page="inventario"><i data-lucide="warehouse"></i><span>Inventario</span></a>
+      <a href="categorias.html" class="sidebar__link" data-tooltip="Categorias" data-page="categorias"><i data-lucide="grid-3x3"></i><span>Categorias</span></a>
+      <a href="proveedores.html" class="sidebar__link" data-tooltip="Proveedores" data-page="proveedores"><i data-lucide="truck"></i><span>Proveedores</span></a>
+    </nav>
+    <span class="sidebar__section-label">VENTAS</span>
+    <nav class="sidebar__nav">
+      <a href="pedidos.html" class="sidebar__link" data-tooltip="Pedidos" data-page="pedidos"><i data-lucide="shopping-cart"></i><span>Pedidos</span></a>
+      <a href="clientes.html" class="sidebar__link" data-tooltip="Clientes" data-page="clientes"><i data-lucide="users"></i><span>Clientes</span></a>
+      <a href="descuentos.html" class="sidebar__link" data-tooltip="Descuentos" data-page="descuentos"><i data-lucide="tag"></i><span>Descuentos</span></a>
+      <a href="caja.html" class="sidebar__link" data-tooltip="Caja" data-page="caja"><i data-lucide="wallet"></i><span>Caja</span></a>
+      <a href="comentarios.html" class="sidebar__link" data-tooltip="Comentarios" data-page="comentarios"><i data-lucide="message-square"></i><span>Comentarios</span></a>
+    </nav>
+    <span class="sidebar__section-label">SISTEMA</span>
+    <nav class="sidebar__nav sidebar__nav--secondary">
+      <a href="usuarios.html" class="sidebar__link" data-tooltip="Usuarios" data-page="usuarios"><i data-lucide="user-cog"></i><span>Usuarios</span></a>
+      <a href="notificaciones.html" class="sidebar__link" data-tooltip="Notificaciones" data-page="notificaciones"><i data-lucide="bell-ring"></i><span>Notificaciones</span></a>
+      <a href="configuracion.html" class="sidebar__link" data-tooltip="Configuracion" data-page="configuracion"><i data-lucide="settings"></i><span>Configuracion</span></a>
+      <a href="ayuda.html" class="sidebar__link" data-tooltip="Ayuda" data-page="ayuda"><i data-lucide="help-circle"></i><span>Ayuda</span></a>
+    </nav>
+    <div class="sidebar__footer">
+      <div class="sidebar__user">
+        <div class="sidebar__user-avatar">JP</div>
+        <div class="sidebar__user-info"><span class="sidebar__user-name">Juan Perez</span><span class="sidebar__user-role">Administrador</span></div>
+        <button class="sidebar__logout" title="Cerrar sesion"><i data-lucide="log-out"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="header">
+      <div class="header__left">
+        <button class="header__menu-btn" id="menuBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
+        <div class="header__text">
+          <h1 class="header__title">Comentarios de clientes</h1>
+          <p class="header__subtitle">Resenas y valoraciones de productos</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <div class="header__search"><i data-lucide="search"></i><input type="text" placeholder="Buscar comentario..."></div>
+        <button class="theme-toggle" id="themeToggle" title="Cambiar tema"><i data-lucide="moon"></i></button>
+        <button class="header__icon-btn" title="Notificaciones"><i data-lucide="bell"></i><span class="header__badge">7</span></button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- Metricas -->
+      <section class="metrics">
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Total comentarios</span>
+            <div class="metric__icon metric__icon--blue"><i data-lucide="message-square"></i></div>
+          </div>
+          <span class="metric__value">1,847</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +64</span>
+            <span class="metric__period">este mes</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--blue" style="width:78%"></div></div>
+        </div>
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Valoracion promedio</span>
+            <div class="metric__icon metric__icon--green"><i data-lucide="star"></i></div>
+          </div>
+          <span class="metric__value">4.6</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +0.2</span>
+            <span class="metric__period">vs mes anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--green" style="width:92%"></div></div>
+        </div>
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Sin responder</span>
+            <div class="metric__icon metric__icon--orange"><i data-lucide="message-circle"></i></div>
+          </div>
+          <span class="metric__value">23</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--down"><i data-lucide="trending-down"></i> +8</span>
+            <span class="metric__period">pendientes</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--orange" style="width:25%"></div></div>
+        </div>
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Tasa de resenas</span>
+            <div class="metric__icon metric__icon--purple"><i data-lucide="percent"></i></div>
+          </div>
+          <span class="metric__value">12.4%</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +1.8%</span>
+            <span class="metric__period">de compradores</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--purple" style="width:62%"></div></div>
+        </div>
+      </section>
+
+      <!-- Resumen de valoraciones -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">Resumen de valoraciones</h2>
+        </div>
+        <div class="rating-summary">
+          <div class="rating-big">
+            <div class="rating-big__number">4.6</div>
+            <div class="rating-big__stars">
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" style="opacity:0.35"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <div class="rating-big__count">1,847 resenas</div>
+          </div>
+          <div class="rating-bars">
+            <div class="rating-bar-row"><span class="rating-bar-row__label">5</span><div class="rating-bar-row__bar"><div class="rating-bar-row__fill" style="width:68%"></div></div><span class="rating-bar-row__count">1,257</span></div>
+            <div class="rating-bar-row"><span class="rating-bar-row__label">4</span><div class="rating-bar-row__bar"><div class="rating-bar-row__fill" style="width:20%"></div></div><span class="rating-bar-row__count">370</span></div>
+            <div class="rating-bar-row"><span class="rating-bar-row__label">3</span><div class="rating-bar-row__bar"><div class="rating-bar-row__fill" style="width:7%"></div></div><span class="rating-bar-row__count">129</span></div>
+            <div class="rating-bar-row"><span class="rating-bar-row__label">2</span><div class="rating-bar-row__bar"><div class="rating-bar-row__fill" style="width:3%"></div></div><span class="rating-bar-row__count">55</span></div>
+            <div class="rating-bar-row"><span class="rating-bar-row__label">1</span><div class="rating-bar-row__bar"><div class="rating-bar-row__fill" style="width:2%"></div></div><span class="rating-bar-row__count">36</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de comentarios -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">Comentarios recientes</h2>
+          <div class="card__header-actions">
+            <select class="dropdown" id="filterRating">
+              <option value="">Todas las estrellas</option>
+              <option value="5">5 estrellas</option>
+              <option value="4">4 estrellas</option>
+              <option value="3">3 estrellas</option>
+              <option value="2">2 estrellas</option>
+              <option value="1">1 estrella</option>
+            </select>
+            <select class="dropdown" id="filterStatus">
+              <option value="">Todos</option>
+              <option value="pendiente">Sin responder</option>
+              <option value="respondido">Respondidos</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Comentario 1 -->
+        <div class="review-card">
+          <div class="review-card__avatar" style="background:linear-gradient(135deg,#9f1239,#e11d48)">ML</div>
+          <div class="review-card__body">
+            <div class="review-card__top">
+              <span class="review-card__name">Maria Lopez</span>
+              <span class="review-card__date">6 Mar 2026</span>
+            </div>
+            <div class="review-card__product">iPhone 15 Pro 256GB</div>
+            <div class="review-card__stars">
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="review-card__text">Excelente telefono, la camara es increible y la bateria dura todo el dia. El envio fue super rapido, llego antes de lo esperado. Muy satisfecha con la compra.</p>
+            <div class="review-card__actions">
+              <button class="review-card__action-btn"><i data-lucide="reply"></i> Responder</button>
+              <button class="review-card__action-btn"><i data-lucide="check-circle"></i> Aprobar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comentario 2 -->
+        <div class="review-card">
+          <div class="review-card__avatar" style="background:linear-gradient(135deg,var(--accent-blue),#3b82f6)">CR</div>
+          <div class="review-card__body">
+            <div class="review-card__top">
+              <span class="review-card__name">Carlos Ruiz</span>
+              <span class="review-card__date">5 Mar 2026</span>
+            </div>
+            <div class="review-card__product">MacBook Air M3 15"</div>
+            <div class="review-card__stars">
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="review-card__text">La laptop es fantastica para trabajar, ligera y potente. El unico detalle es que viene con poca memoria base, pero por lo demas es perfecta para programacion y diseno.</p>
+            <div class="review-card__actions">
+              <button class="review-card__action-btn"><i data-lucide="reply"></i> Responder</button>
+              <button class="review-card__action-btn"><i data-lucide="check-circle"></i> Aprobar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comentario 3 -->
+        <div class="review-card">
+          <div class="review-card__avatar" style="background:linear-gradient(135deg,var(--accent-green),#059669)">AT</div>
+          <div class="review-card__body">
+            <div class="review-card__top">
+              <span class="review-card__name">Ana Torres</span>
+              <span class="review-card__date">5 Mar 2026</span>
+            </div>
+            <div class="review-card__product">Samsung Galaxy S24 Ultra</div>
+            <div class="review-card__stars">
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="review-card__text">El telefono es bueno pero la funda que compre no era compatible. Tuve que hacer una devolucion parcial. El soporte fue amable pero tardo un poco en responder.</p>
+            <div class="review-card__actions">
+              <button class="review-card__action-btn"><i data-lucide="reply"></i> Responder</button>
+              <button class="review-card__action-btn review-card__action-btn--danger"><i data-lucide="flag"></i> Reportar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comentario 4 -->
+        <div class="review-card">
+          <div class="review-card__avatar" style="background:linear-gradient(135deg,var(--accent-orange),#d97706)">LG</div>
+          <div class="review-card__body">
+            <div class="review-card__top">
+              <span class="review-card__name">Luis Garcia</span>
+              <span class="review-card__date">4 Mar 2026</span>
+            </div>
+            <div class="review-card__product">Nike Air Max 90</div>
+            <div class="review-card__stars">
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="review-card__text">Los tenis son exactamente como se ven en la foto. Muy comodos desde el primer dia, la talla fue perfecta. Los recomiendo al 100%.</p>
+            <div class="review-card__actions">
+              <button class="review-card__action-btn"><i data-lucide="reply"></i> Responder</button>
+              <button class="review-card__action-btn"><i data-lucide="check-circle"></i> Aprobar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comentario 5 -->
+        <div class="review-card">
+          <div class="review-card__avatar" style="background:linear-gradient(135deg,var(--accent-purple),#7c3aed)">SM</div>
+          <div class="review-card__body">
+            <div class="review-card__top">
+              <span class="review-card__name">Sofia Mendez</span>
+              <span class="review-card__date">3 Mar 2026</span>
+            </div>
+            <div class="review-card__product">AirPods Pro 2da Gen</div>
+            <div class="review-card__stars">
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="review-card__text">La cancelacion de ruido es impresionante, los uso todos los dias en el transporte. Solo le quito una estrella porque el estuche se raya muy facil.</p>
+            <div class="review-card__actions">
+              <button class="review-card__action-btn"><i data-lucide="reply"></i> Responder</button>
+              <button class="review-card__action-btn"><i data-lucide="check-circle"></i> Aprobar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comentario 6 -->
+        <div class="review-card">
+          <div class="review-card__avatar" style="background:linear-gradient(135deg,#0369a1,#0ea5e9)">DR</div>
+          <div class="review-card__body">
+            <div class="review-card__top">
+              <span class="review-card__name">Diego Ramos</span>
+              <span class="review-card__date">2 Mar 2026</span>
+            </div>
+            <div class="review-card__product">Dyson V15 Detect</div>
+            <div class="review-card__stars">
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg class="star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="review-card__text">La mejor aspiradora que he tenido. El laser que muestra el polvo es genial, y la succion es potentisima. Vale cada peso invertido.</p>
+            <div class="review-card__actions">
+              <button class="review-card__action-btn"><i data-lucide="reply"></i> Responder</button>
+              <button class="review-card__action-btn"><i data-lucide="check-circle"></i> Aprobar</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <footer class="page-footer">&copy; 2026 <a href="#">Dashify Store</a>. Todos los derechos reservados.</footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

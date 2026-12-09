@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- ============================================================
+       META — Configuracion basica del documento
+       ============================================================ -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuracion — Dashify Store</title>
+
+  <!-- ============================================================
+       FUENTES — Google Fonts (Inter + Plus Jakarta Sans)
+       ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- ============================================================
+       ESTILOS — Hoja principal
+       ============================================================ -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Lucide — Iconos SVG ligeros -->
+  <script src="https://unpkg.com/lucide@0.309.0/dist/umd/lucide.js"></script>
+
+  <style>
+    /* ============================================================
+       LAYOUT CONFIGURACION — Tabs horizontales arriba + contenido
+       ============================================================ */
+    .cfg-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Tabs horizontales de navegacion */
+    .cfg-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius);
+      padding: 6px;
+      overflow-x: auto;
+    }
+    .cfg-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cfg-tab:hover {
+      background: var(--color-bg);
+      color: var(--color-text);
+    }
+    .cfg-tab--active {
+      background: var(--color-primary-light, rgba(59,130,246,0.08));
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+    .cfg-tab svg, .cfg-tab i {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Contenido principal de configuracion */
+    .cfg-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Panel de seccion (oculto por defecto, visible con .cfg-panel--active) */
+    .cfg-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .cfg-panel--active {
+      display: flex;
+    }
+
+    /* Header de cada card de configuracion con boton editar/guardar */
+    .cfg-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .cfg-card-header .card__title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cfg-card-header .card__title svg,
+    .cfg-card-header .card__title i {
+      width: 18px;
+      height: 18px;
+      color: var(--color-primary);
+    }
+
+    /* Botones editar/guardar/cancelar en cada seccion */
+    .cfg-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1.5px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+    }
+    .cfg-edit-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      background: var(--color-primary-light, rgba(59,130,246,0.05));
+    }
+    .cfg-edit-btn svg, .cfg-edit-btn i {
+      width: 14px;
+      height: 14px;
+    }
+    .cfg-save-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      border: none;
+      background: var(--color-primary);
+      color: #fff;
+      transition: background 0.15s;
+    }
+    .cfg-save-btn:hover { background: var(--color-primary-dark); }
+    .cfg-save-btn svg, .cfg-save-btn i { width: 14px; height: 14px; }
+    .cfg-cancel-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      border: 1.5px solid var(--color-border);
+      background: transparent;
+      color: var(--color-text-secondary);
+      transition: all 0.15s;
+    }
+    .cfg-cancel-btn:hover { background: var(--color-bg); color: var(--color-text); }
+
+    .cfg-actions { display: flex; gap: 8px; }
+
+    /* Estado deshabilitado para campos cuando no se esta editando */
+    .cfg-disabled .form-input,
+    .cfg-disabled .dropdown {
+      pointer-events: none;
+      opacity: 0.7;
+      background: var(--color-bg);
+    }
+    .cfg-disabled .toggle {
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    /* Descripcion de seccion */
+    .cfg-desc {
+      font-size: 12.5px;
+      color: var(--color-text-light);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    /* Separador visual entre subsecciones */
+    .cfg-divider {
+      border: none;
+      border-top: 1px solid var(--color-border-light);
+      margin: 16px 0;
+    }
+
+    /* Info de perfil */
+    .cfg-profile {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .cfg-profile__avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--color-primary), var(--accent-purple, #7c3aed));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .cfg-profile__info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .cfg-profile__name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .cfg-profile__role {
+      font-size: 12.5px;
+      color: var(--color-text-light);
+    }
+    .cfg-profile__change-avatar {
+      margin-left: auto;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      border: 1.5px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      transition: all 0.15s;
+    }
+    .cfg-profile__change-avatar:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    /* Metodo de pago card */
+    .cfg-payment {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--color-border-light);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .cfg-payment:last-child { margin-bottom: 0; }
+    .cfg-payment__icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .cfg-payment__icon--visa { background: #1a1f71; }
+    .cfg-payment__icon--mc { background: #eb001b; }
+    .cfg-payment__icon--paypal { background: #003087; }
+    .cfg-payment__icon--bank { background: var(--color-primary); }
+    .cfg-payment__info { flex: 1; min-width: 0; }
+    .cfg-payment__name { font-size: 13px; font-weight: 600; color: var(--color-text); }
+    .cfg-payment__detail { font-size: 11.5px; color: var(--color-text-light); }
+
+    /* Zona de peligro */
+    .cfg-danger-zone {
+      border: 1.5px solid rgba(220,38,38,0.2);
+      border-radius: var(--radius);
+      padding: 20px;
+      background: rgba(220,38,38,0.02);
+    }
+    .cfg-danger-zone h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #dc2626;
+      margin-bottom: 8px;
+    }
+    .cfg-danger-zone p {
+      font-size: 12.5px;
+      color: var(--color-text-secondary);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .cfg-danger-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      border: 1.5px solid rgba(220,38,38,0.3);
+      background: transparent;
+      color: #dc2626;
+      transition: all 0.15s;
+    }
+    .cfg-danger-btn:hover {
+      background: #dc2626;
+      color: #fff;
+      border-color: #dc2626;
+    }
+
+    /* Toast de confirmacion */
+    .cfg-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transform: translateY(16px);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .cfg-toast--visible { transform: translateY(0); opacity: 1; }
+    .cfg-toast__icon {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(34,197,94,0.1); color: #16a34a;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .cfg-toast__icon svg { width: 13px; height: 13px; }
+
+    /* ============================================================
+       DARK MODE
+       ============================================================ */
+    [data-theme="dark"] .cfg-tabs { background: #1c1e22; border-color: #27272a; }
+    [data-theme="dark"] .cfg-tab:hover { background: rgba(255,255,255,0.05); }
+    [data-theme="dark"] .cfg-tab--active { background: rgba(59,130,246,0.1); }
+    [data-theme="dark"] .cfg-payment { border-color: #27272a; }
+    [data-theme="dark"] .cfg-danger-zone { background: rgba(220,38,38,0.05); border-color: rgba(220,38,38,0.15); }
+    [data-theme="dark"] .cfg-toast { background: #1c1e22; border-color: #27272a; }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 600px) {
+      .cfg-tab {
+        padding: 8px 12px;
+        font-size: 12px;
+        gap: 6px;
+      }
+      .cfg-tab svg, .cfg-tab i { width: 14px; height: 14px; }
+    }
+    @media (max-width: 500px) {
+      .cfg-profile { flex-wrap: wrap; }
+      .cfg-profile__change-avatar { margin-left: 0; width: 100%; text-align: center; }
+      .cfg-actions { flex-wrap: wrap; }
+      .cfg-payment { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Overlay para el menu movil -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ============================================================
+       SIDEBAR — Menu lateral de navegacion
+       ============================================================ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="sidebar__title">Dashify</span>
+    </div>
+    <div class="sidebar__divider"></div>
+    <span class="sidebar__section-label">GENERAL</span>
+    <nav class="sidebar__nav">
+      <a href="index.html" class="sidebar__link" data-tooltip="Dashboard" data-page="index"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+      <a href="analiticas.html" class="sidebar__link" data-tooltip="Analiticas" data-page="analiticas"><i data-lucide="bar-chart-3"></i><span>Analiticas</span></a>
+      <a href="reportes.html" class="sidebar__link" data-tooltip="Reportes" data-page="reportes"><i data-lucide="file-text"></i><span>Reportes</span></a>
+      <a href="calendario.html" class="sidebar__link" data-tooltip="Calendario" data-page="calendario"><i data-lucide="calendar"></i><span>Calendario</span></a>
+    </nav>
+    <span class="sidebar__section-label">CATALOGO</span>
+    <nav class="sidebar__nav">
+      <a href="productos.html" class="sidebar__link" data-tooltip="Productos" data-page="productos"><i data-lucide="package"></i><span>Productos</span></a>
+      <a href="inventario.html" class="sidebar__link" data-tooltip="Inventario" data-page="inventario"><i data-lucide="warehouse"></i><span>Inventario</span></a>
+      <a href="categorias.html" class="sidebar__link" data-tooltip="Categorias" data-page="categorias"><i data-lucide="grid-3x3"></i><span>Categorias</span></a>
+      <a href="proveedores.html" class="sidebar__link" data-tooltip="Proveedores" data-page="proveedores"><i data-lucide="truck"></i><span>Proveedores</span></a>
+    </nav>
+    <span class="sidebar__section-label">VENTAS</span>
+    <nav class="sidebar__nav">
+      <a href="pedidos.html" class="sidebar__link" data-tooltip="Pedidos" data-page="pedidos"><i data-lucide="shopping-cart"></i><span>Pedidos</span></a>
+      <a href="clientes.html" class="sidebar__link" data-tooltip="Clientes" data-page="clientes"><i data-lucide="users"></i><span>Clientes</span></a>
+      <a href="descuentos.html" class="sidebar__link" data-tooltip="Descuentos" data-page="descuentos"><i data-lucide="tag"></i><span>Descuentos</span></a>
+      <a href="caja.html" class="sidebar__link" data-tooltip="Caja" data-page="caja"><i data-lucide="wallet"></i><span>Caja</span></a>
+      <a href="comentarios.html" class="sidebar__link" data-tooltip="Comentarios" data-page="comentarios"><i data-lucide="message-square"></i><span>Comentarios</span></a>
+    </nav>
+    <span class="sidebar__section-label">SISTEMA</span>
+    <nav class="sidebar__nav sidebar__nav--secondary">
+      <a href="usuarios.html" class="sidebar__link" data-tooltip="Usuarios" data-page="usuarios"><i data-lucide="user-cog"></i><span>Usuarios</span></a>
+      <a href="notificaciones.html" class="sidebar__link" data-tooltip="Notificaciones" data-page="notificaciones"><i data-lucide="bell-ring"></i><span>Notificaciones</span></a>
+      <a href="configuracion.html" class="sidebar__link" data-tooltip="Configuracion" data-page="configuracion"><i data-lucide="settings"></i><span>Configuracion</span></a>
+      <a href="ayuda.html" class="sidebar__link" data-tooltip="Ayuda" data-page="ayuda"><i data-lucide="help-circle"></i><span>Ayuda</span></a>
+    </nav>
+    <div class="sidebar__footer">
+      <div class="sidebar__user">
+        <div class="sidebar__user-avatar">JP</div>
+        <div class="sidebar__user-info"><span class="sidebar__user-name">Juan Perez</span><span class="sidebar__user-role">Administrador</span></div>
+        <button class="sidebar__logout" title="Cerrar sesion"><i data-lucide="log-out"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       CONTENIDO PRINCIPAL — Configuracion reestructurada
+       ============================================================ -->
+  <main class="main" id="main">
+
+    <header class="header">
+      <div class="header__left">
+        <button class="header__menu-btn" id="menuBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
+        <div class="header__text">
+          <h1 class="header__title">Configuracion</h1>
+          <p class="header__subtitle">Ajustes generales de la tienda</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <button class="theme-toggle" id="themeToggle" title="Cambiar tema"><i data-lucide="moon"></i></button>
+        <button class="header__icon-btn" title="Notificaciones"><i data-lucide="bell"></i><span class="header__badge">7</span></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="cfg-layout">
+
+        <!-- ============================================================
+             TABS LATERALES — Navegacion entre secciones
+             ============================================================ -->
+        <nav class="cfg-tabs" id="cfgTabs">
+          <button class="cfg-tab cfg-tab--active" data-target="general"><i data-lucide="store"></i> General</button>
+          <button class="cfg-tab" data-target="perfil"><i data-lucide="user"></i> Perfil</button>
+          <button class="cfg-tab" data-target="envios"><i data-lucide="truck"></i> Envios</button>
+          <button class="cfg-tab" data-target="pagos"><i data-lucide="credit-card"></i> Pagos</button>
+          <button class="cfg-tab" data-target="notificaciones"><i data-lucide="bell"></i> Notificaciones</button>
+          <button class="cfg-tab" data-target="seguridad"><i data-lucide="shield"></i> Seguridad</button>
+        </nav>
+
+        <!-- ============================================================
+             PANELES DE CONTENIDO
+             ============================================================ -->
+        <div class="cfg-content">
+
+          <!-- ========== PANEL: GENERAL ========== -->
+          <div class="cfg-panel cfg-panel--active" id="panel-general">
+            <div class="card">
+              <div class="cfg-card-header">
+                <h2 class="card__title"><i data-lucide="store"></i> Datos de la tienda</h2>
+                <div class="cfg-actions">
+                  <button class="cfg-edit-btn" data-section="general-store"><i data-lucide="pencil"></i> Editar</button>
+                </div>
+              </div>
+              <p class="cfg-desc">Informacion basica que aparece en tu tienda y facturas.</p>
+              <div class="form-grid cfg-disabled" id="section-general-store">
+                <div class="form-group">
+                  <label class="form-label">Nombre de la tienda</label>
+                  <input type="text" class="form-input" value="Dashify Store">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email de contacto</label>
+                  <input type="email" class="form-input" value="contacto@dashifystore.com">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Telefono</label>
+                  <input type="tel" class="form-input" value="+52 555 234 5678">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Sitio web</label>
+                  <input type="url" class="form-input" value="https://dashifystore.com">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1">
+                  <label class="form-label">Direccion fiscal</label>
+                  <input type="text" class="form-input" value="Av. Reforma 222, Col. Juarez, CDMX, CP 06600">
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="cfg-card-header">
+                <h2 class="card__title"><i data-lucide="globe"></i> Regional</h2>
+                <div class="cfg-actions">
+                  <button class="cfg-edit-btn" data-section="general-regional"><i data-lucide="pencil"></i> Editar</button>
+                </div>
+              </div>
+              <p class="cfg-desc">Moneda, idioma e impuestos para tu region.</p>
+              <div class="form-grid cfg-disabled" id="section-general-regional">
+                <div class="form-group">
+                  <label class="form-label">Moneda</label>
+                  <select class="dropdown form-input">
+                    <option selected>USD - Dolar estadounidense</option>
+                    <option>EUR - Euro</option>
+                    <option>MXN - Peso mexicano</option>
+                    <option>COP - Peso colombiano</option>
+                    <option>ARS - Peso argentino</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Zona horaria</label>
+                  <select class="dropdown form-input">
+                    <option selected>America/Mexico_City (GMT-6)</option>
+                    <option>America/Bogota (GMT-5)</option>
+                    <option>America/Buenos_Aires (GMT-3)</option>
+                    <option>Europe/Madrid (GMT+1)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Idioma</label>
+                  <select class="dropdown form-input">
+                    <option selected>Espanol</option>
+                    <option>Ingles</option>
+                    <option>Portugues</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Impuesto por defecto (%)</label>
+                  <input type="number" class="form-input" value="16">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Formato de fecha</label>
+                  <select class="dropdown form-input">
+                    <option selected>DD/MM/AAAA</option>
+                    <option>MM/DD/AAAA</option>
+                    <option>AAAA-MM-DD</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Stock minimo alerta</label>
+                  <input type="number" class="form-input" value="10">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== PANEL: PERFIL ========== -->
+          <div class="cfg-panel" id="panel-perfil">
+            <div class="card">
+              <div class="cfg-card-header">
+                <h2 class="card__title"><i data-lucide="user"></i> Mi perfil</h2>
+                <div class="cfg-actions">
+                  <button class="cfg-edit-btn" data-section="perfil-info"><i data-lucide="pencil"></i> Editar</button>
+                </div>
+              </div>
+              <div class="cfg-profile">
+                <div class="cfg-profile__avatar">JP</div>
+                <div class="cfg-profile__info">
+                  <span class="cfg-profile__name">Juan Perez</span>
+                  <span class="cfg-profile__role">Administrador — Miembro desde Ene 2024</span>
+                </div>
+                <button class="cfg-profile__change-avatar"><i data-lucide="camera" style="width:14px;height:14px;margin-right:4px"></i> Cambiar foto</button>
+              </div>
+              <hr class="cfg-divider">
+              <div class="form-grid cfg-disabled" id="section-perfil-info">
+                <div class="form-group">
+                  <label class="form-label">Nombre completo</label>
+                  <input type="text" class="form-input" value="Juan Perez">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input type="email" class="form-input" value="juan@dashifystore.com">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Telefono personal</label>
+                  <input type="tel" class="form-input" value="+52 555 987 6543">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Cargo</label>
+                  <input type="text" class="form-input" value="Director general">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== PANEL: ENVIOS ========== -->
+          <div class="cfg-panel" id="panel-envios">
+            <div class="card">
+              <div class="cfg-card-header">
+                <h2 class="card__title"><i data-lucide="truck"></i> Metodos de envio</h2>
+                <div class="cfg-actions">
+                  <button class="cfg-edit-btn" data-section="envios-methods"><i data-lucide="pencil"></i> Editar</button>
+                </div>
+              </div>
+              <p class="cfg-desc">Activa o desactiva los metodos de envio disponibles para tus clientes.</p>
+              <div class="settings-list cfg-disabled" id="section-envios-methods">
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Envio estandar (5-7 dias)</span>
+                    <span class="settings-item__desc">$9.99 — Gratis en compras mayores a $99</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Envio express (2-3 dias)</span>
+                    <span class="settings-item__desc">$19.99 — Disponible para productos en stock</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Envio mismo dia</span>
+                    <span class="settings-item__desc">$29.99 — Solo area metropolitana</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox"><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Retiro en tienda</span>
+                    <span class="settings-item__desc">Gratis — Retiro en sucursal mas cercana</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Envio internacional</span>
+                    <span class="settings-item__desc">Desde $39.99 — Disponible para EE.UU., Canada y Europa</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox"><span class="toggle__slider"></span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="cfg-card-header">
+                <h2 class="card__title"><i data-lucide="map-pin"></i> Direccion de origen</h2>
+                <div class="cfg-actions">
+                  <button class="cfg-edit-btn" data-section="envios-origin"><i data-lucide="pencil"></i> Editar</button>
+                </div>
+              </div>
+              <p class="cfg-desc">Direccion desde donde se envian los pedidos.</p>
+              <div class="form-grid cfg-disabled" id="section-envios-origin">
+                <div class="form-group" style="grid-column: 1 / -1">
+                  <label class="form-label">Direccion completa</label>
+                  <input type="text" class="form-input" value="Bodega Central, Av. Industrial 450, Naucalpan, Edo. de Mexico">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Ciudad</label>
+                  <input type="text" class="form-input" value="Naucalpan">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Codigo postal</label>
+                  <input type="text" class="form-input" value="53370">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== PANEL: PAGOS ========== -->
+          <div class="cfg-panel" id="panel-pagos">
+            <div class="card">
+              <div class="cfg-card-header">
+                <h2 class="card__title"><i data-lucide="credit-card"></i> Metodos de pago</h2>
+                <div class="cfg-actions">
+                  <button class="cfg-edit-btn" data-section="pagos-methods"><i data-lucide="pencil"></i> Editar</button>
+                </div>
+              </div>
+              <p class="cfg-desc">Metodos de pago que aceptan tus clientes al pagar.</p>
+              <div class="settings-list cfg-disabled" id="section-pagos-methods">
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Tarjetas de credito / debito</span>
+                    <span class="settings-item__desc">Visa, Mastercard, AMEX — Procesado por Stripe</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">PayPal</span>
+                    <span class="settings-item__desc">Pago via cuenta PayPal o tarjeta asociada</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Transferencia bancaria</span>
+                    <span class="settings-item__desc">SPEI / Transferencia directa — Confirmacion manual</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Pago contra entrega</span>
+                    <span class="settings-item__desc">Efectivo al recibir el pedido — Solo envio local</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox"><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Mercado Pago</span>
+                    <span class="settings-item__desc">Pagos con QR, saldo o tarjeta via Mercado Pago</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox"><span class="toggle__slider"></span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="cfg-card-header">
+                <h2 class="card__title"><i data-lucide="wallet"></i> Cuentas bancarias</h2>
+              </div>
+              <p class="cfg-desc">Cuentas donde se depositan los pagos recibidos.</p>
+              <div class="cfg-payment">
+                <div class="cfg-payment__icon cfg-payment__icon--bank"><i data-lucide="building" style="width:18px;height:18px"></i></div>
+                <div class="cfg-payment__info">
+                  <span class="cfg-payment__name">BBVA — Cuenta principal</span>
+                  <span class="cfg-payment__detail">**** **** **** 4521 — CLABE: ****890</span>
+                </div>
+                <span class="badge badge--success">Activa</span>
+              </div>
+              <div class="cfg-payment">
+                <div class="cfg-payment__icon cfg-payment__icon--paypal"><i data-lucide="circle-dollar-sign" style="width:18px;height:18px;color:#fff"></i></div>
+                <div class="cfg-payment__info">
+                  <span class="cfg-payment__name">PayPal Business</span>
+                  <span class="cfg-payment__detail">pagos@dashifystore.com</span>
+                </div>
+                <span class="badge badge--success">Activa</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== PANEL: NOTIFICACIONES ========== -->
+          <div class="cfg-panel" id="panel-notificaciones">
+            <div class="card">
+              <div class="cfg-card-header">
+                <h2 class="card__title"><i data-lucide="bell"></i> Alertas del sistema</h2>
+                <div class="cfg-actions">
+                  <button class="cfg-edit-btn" data-section="notif-system"><i data-lucide="pencil"></i> Editar</button>
+                </div>
+              </div>
+              <p class="cfg-desc">Controla que alertas recibes por email y en el dashboard.</p>
+              <div class="settings-list cfg-disabled" id="section-notif-system">
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Nuevo pedido</span>
+                    <span class="settings-item__desc">Alerta inmediata por cada pedido nuevo recibido</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Alerta de stock bajo</span>
+                    <span class="settings-item__desc">Aviso cuando un producto baje del minimo configurado</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Pedido cancelado</span>
+                    <span class="settings-item__desc">Notificar cuando un cliente cancele un pedido</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Nuevo cliente registrado</span>
+                    <span class="settings-item__desc">Aviso cuando se registre un nuevo cliente</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox"><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Resena de cliente</span>
+                    <span class="settings-item__desc">Notificar cuando un cliente deje una resena</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox"><span class="toggle__slider"></span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="cfg-card-header">
+                <h2 class="card__title"><i data-lucide="mail"></i> Reportes por email</h2>
+                <div class="cfg-actions">
+                  <button class="cfg-edit-btn" data-section="notif-email"><i data-lucide="pencil"></i> Editar</button>
+                </div>
+              </div>
+              <p class="cfg-desc">Reportes automaticos enviados a tu email.</p>
+              <div class="settings-list cfg-disabled" id="section-notif-email">
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Reporte diario de ventas</span>
+                    <span class="settings-item__desc">Resumen del dia enviado a las 23:00</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox"><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Reporte semanal de ventas</span>
+                    <span class="settings-item__desc">Resumen semanal enviado cada lunes a las 08:00</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Reporte mensual</span>
+                    <span class="settings-item__desc">Resumen completo el 1ro de cada mes</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="toggle__slider"></span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== PANEL: SEGURIDAD ========== -->
+          <div class="cfg-panel" id="panel-seguridad">
+            <div class="card">
+              <div class="cfg-card-header">
+                <h2 class="card__title"><i data-lucide="lock"></i> Cambiar contrasena</h2>
+              </div>
+              <p class="cfg-desc">Actualiza tu contrasena de acceso al panel.</p>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Contrasena actual</label>
+                  <input type="password" class="form-input" placeholder="Ingresa tu contrasena actual">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Nueva contrasena</label>
+                  <input type="password" class="form-input" placeholder="Minimo 8 caracteres">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Confirmar nueva contrasena</label>
+                  <input type="password" class="form-input" placeholder="Repite la nueva contrasena">
+                </div>
+              </div>
+              <button class="cfg-save-btn" style="margin-top:14px"><i data-lucide="check"></i> Actualizar contrasena</button>
+            </div>
+
+            <div class="card">
+              <div class="cfg-card-header">
+                <h2 class="card__title"><i data-lucide="smartphone"></i> Autenticacion en dos pasos</h2>
+                <div class="cfg-actions">
+                  <button class="cfg-edit-btn" data-section="security-2fa"><i data-lucide="pencil"></i> Editar</button>
+                </div>
+              </div>
+              <p class="cfg-desc">Agrega una capa extra de seguridad a tu cuenta.</p>
+              <div class="settings-list cfg-disabled" id="section-security-2fa">
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Autenticacion por SMS</span>
+                    <span class="settings-item__desc">Recibe un codigo por mensaje de texto al iniciar sesion</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox"><span class="toggle__slider"></span></label>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">App autenticadora</span>
+                    <span class="settings-item__desc">Usa Google Authenticator o similar para generar codigos</span>
+                  </div>
+                  <label class="toggle"><input type="checkbox"><span class="toggle__slider"></span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="cfg-card-header">
+                <h2 class="card__title"><i data-lucide="history"></i> Sesiones activas</h2>
+              </div>
+              <p class="cfg-desc">Dispositivos con sesion iniciada en tu cuenta.</p>
+              <div class="settings-list">
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Chrome — Windows 10</span>
+                    <span class="settings-item__desc">CDMX, Mexico — Sesion actual</span>
+                  </div>
+                  <span class="badge badge--success">Activa</span>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Safari — iPhone 15</span>
+                    <span class="settings-item__desc">CDMX, Mexico — Hace 2 horas</span>
+                  </div>
+                  <button class="cfg-danger-btn" style="padding:5px 12px;font-size:11px">Cerrar</button>
+                </div>
+                <div class="settings-item">
+                  <div class="settings-item__info">
+                    <span class="settings-item__title">Firefox — MacOS</span>
+                    <span class="settings-item__desc">Guadalajara, Mexico — Hace 3 dias</span>
+                  </div>
+                  <button class="cfg-danger-btn" style="padding:5px 12px;font-size:11px">Cerrar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="cfg-danger-zone">
+              <h3><i data-lucide="alert-triangle" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:4px"></i> Zona de peligro</h3>
+              <p>Eliminar tu cuenta borrara permanentemente todos tus datos, pedidos, clientes y configuraciones. Esta accion no se puede deshacer.</p>
+              <button class="cfg-danger-btn"><i data-lucide="trash-2" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px"></i> Eliminar cuenta</button>
+            </div>
+          </div>
+
+        </div><!-- /cfg-content -->
+      </div><!-- /cfg-layout -->
+    </div>
+
+    <footer class="page-footer">&copy; 2026 <a href="#">Dashify Store</a>. Todos los derechos reservados.</footer>
+  </main>
+
+  <!-- ============================================================
+       SCRIPTS
+       ============================================================ -->
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+      // ============================================================
+      // TABS — Cambiar entre paneles de configuracion
+      // ============================================================
+      var tabs = document.querySelectorAll('.cfg-tab');
+      var panels = document.querySelectorAll('.cfg-panel');
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.getAttribute('data-target');
+
+          // Desactivar todos los tabs y paneles
+          tabs.forEach(function (t) { t.classList.remove('cfg-tab--active'); });
+          panels.forEach(function (p) { p.classList.remove('cfg-panel--active'); });
+
+          // Activar el tab y panel seleccionado
+          tab.classList.add('cfg-tab--active');
+          var panel = document.getElementById('panel-' + target);
+          if (panel) panel.classList.add('cfg-panel--active');
+        });
+      });
+
+      // ============================================================
+      // EDITAR/GUARDAR — Habilitar edicion por seccion
+      // Cada boton "Editar" desbloquea los campos de su seccion.
+      // Al guardar se bloquean de nuevo y se muestra un toast.
+      // ============================================================
+      var editBtns = document.querySelectorAll('.cfg-edit-btn');
+
+      editBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var sectionId = 'section-' + btn.getAttribute('data-section');
+          var section = document.getElementById(sectionId);
+          if (!section) return;
+
+          var isDisabled = section.classList.contains('cfg-disabled');
+
+          if (isDisabled) {
+            // Activar edicion: quitar disabled, cambiar boton a "Guardar + Cancelar"
+            section.classList.remove('cfg-disabled');
+            var actions = btn.parentElement;
+            actions.innerHTML =
+              '<button class="cfg-cancel-btn" data-section="' + btn.getAttribute('data-section') + '"><i data-lucide="x"></i> Cancelar</button>' +
+              '<button class="cfg-save-btn" data-section="' + btn.getAttribute('data-section') + '"><i data-lucide="check"></i> Guardar</button>';
+            if (window.lucide) lucide.createIcons();
+
+            // Listener para Cancelar
+            actions.querySelector('.cfg-cancel-btn').addEventListener('click', function () {
+              section.classList.add('cfg-disabled');
+              actions.innerHTML = '<button class="cfg-edit-btn" data-section="' + this.getAttribute('data-section') + '"><i data-lucide="pencil"></i> Editar</button>';
+              if (window.lucide) lucide.createIcons();
+              reattachEditBtn(actions.querySelector('.cfg-edit-btn'));
+            });
+
+            // Listener para Guardar
+            actions.querySelector('.cfg-save-btn').addEventListener('click', function () {
+              section.classList.add('cfg-disabled');
+              actions.innerHTML = '<button class="cfg-edit-btn" data-section="' + this.getAttribute('data-section') + '"><i data-lucide="pencil"></i> Editar</button>';
+              if (window.lucide) lucide.createIcons();
+              reattachEditBtn(actions.querySelector('.cfg-edit-btn'));
+              showToast('Cambios guardados correctamente');
+            });
+          }
+        });
+      });
+
+      /** Reasigna el listener de click al nuevo boton Editar despues de guardar/cancelar */
+      function reattachEditBtn(btn) {
+        btn.addEventListener('click', function () {
+          // Reutilizar la misma logica: simular click con el flujo completo
+          var sectionId = 'section-' + btn.getAttribute('data-section');
+          var section = document.getElementById(sectionId);
+          if (!section) return;
+          section.classList.remove('cfg-disabled');
+          var actions = btn.parentElement;
+          actions.innerHTML =
+            '<button class="cfg-cancel-btn" data-section="' + btn.getAttribute('data-section') + '"><i data-lucide="x"></i> Cancelar</button>' +
+            '<button class="cfg-save-btn" data-section="' + btn.getAttribute('data-section') + '"><i data-lucide="check"></i> Guardar</button>';
+          if (window.lucide) lucide.createIcons();
+
+          actions.querySelector('.cfg-cancel-btn').addEventListener('click', function () {
+            section.classList.add('cfg-disabled');
+            actions.innerHTML = '<button class="cfg-edit-btn" data-section="' + this.getAttribute('data-section') + '"><i data-lucide="pencil"></i> Editar</button>';
+            if (window.lucide) lucide.createIcons();
+            reattachEditBtn(actions.querySelector('.cfg-edit-btn'));
+          });
+
+          actions.querySelector('.cfg-save-btn').addEventListener('click', function () {
+            section.classList.add('cfg-disabled');
+            actions.innerHTML = '<button class="cfg-edit-btn" data-section="' + this.getAttribute('data-section') + '"><i data-lucide="pencil"></i> Editar</button>';
+            if (window.lucide) lucide.createIcons();
+            reattachEditBtn(actions.querySelector('.cfg-edit-btn'));
+            showToast('Cambios guardados correctamente');
+          });
+        });
+      }
+
+      // ============================================================
+      // TOAST — Notificacion temporal de confirmacion
+      // ============================================================
+      function showToast(message) {
+        var prev = document.querySelector('.cfg-toast');
+        if (prev) prev.remove();
+        var toast = document.createElement('div');
+        toast.className = 'cfg-toast';
+        toast.innerHTML = '<span class="cfg-toast__icon"><i data-lucide="check"></i></span><span>' + message + '</span>';
+        document.body.appendChild(toast);
+        if (window.lucide) lucide.createIcons();
+        requestAnimationFrame(function () { toast.classList.add('cfg-toast--visible'); });
+        setTimeout(function () {
+          toast.classList.remove('cfg-toast--visible');
+          setTimeout(function () { toast.remove(); }, 300);
+        }, 3000);
+      }
+
+    });
+  </script>
+</body>
+</html>

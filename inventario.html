@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- ============================================================
+       META — Configuracion basica del documento
+       ============================================================ -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario — Dashify Store</title>
+
+  <!-- ============================================================
+       FUENTES — Google Fonts (Inter + Plus Jakarta Sans)
+       ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- ============================================================
+       ESTILOS — Hoja principal + DataTables
+       ============================================================ -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
+
+  <!-- ============================================================
+       SCRIPTS — Lucide para iconos SVG
+       ============================================================ -->
+  <script src="https://unpkg.com/lucide@0.309.0/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+  <!-- Overlay para el menu movil -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ============================================================
+       SIDEBAR — Menu lateral de navegacion del e-commerce
+       Secciones: General, Catalogo, Ventas, Sistema
+       ============================================================ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="sidebar__title">Dashify</span>
+    </div>
+    <div class="sidebar__divider"></div>
+
+    <!-- Seccion: Vista general -->
+    <span class="sidebar__section-label">GENERAL</span>
+    <nav class="sidebar__nav">
+      <a href="index.html" class="sidebar__link" data-tooltip="Dashboard" data-page="index"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+      <a href="analiticas.html" class="sidebar__link" data-tooltip="Analiticas" data-page="analiticas"><i data-lucide="bar-chart-3"></i><span>Analiticas</span></a>
+      <a href="reportes.html" class="sidebar__link" data-tooltip="Reportes" data-page="reportes"><i data-lucide="file-text"></i><span>Reportes</span></a>
+      <a href="calendario.html" class="sidebar__link" data-tooltip="Calendario" data-page="calendario"><i data-lucide="calendar"></i><span>Calendario</span></a>
+    </nav>
+
+    <!-- Seccion: Catalogo de productos -->
+    <span class="sidebar__section-label">CATALOGO</span>
+    <nav class="sidebar__nav">
+      <a href="productos.html" class="sidebar__link" data-tooltip="Productos" data-page="productos"><i data-lucide="package"></i><span>Productos</span></a>
+      <a href="inventario.html" class="sidebar__link" data-tooltip="Inventario" data-page="inventario"><i data-lucide="warehouse"></i><span>Inventario</span></a>
+      <a href="categorias.html" class="sidebar__link" data-tooltip="Categorias" data-page="categorias"><i data-lucide="grid-3x3"></i><span>Categorias</span></a>
+      <a href="proveedores.html" class="sidebar__link" data-tooltip="Proveedores" data-page="proveedores"><i data-lucide="truck"></i><span>Proveedores</span></a>
+    </nav>
+
+    <!-- Seccion: Ventas y clientes -->
+    <span class="sidebar__section-label">VENTAS</span>
+    <nav class="sidebar__nav">
+      <a href="pedidos.html" class="sidebar__link" data-tooltip="Pedidos" data-page="pedidos"><i data-lucide="shopping-cart"></i><span>Pedidos</span></a>
+      <a href="clientes.html" class="sidebar__link" data-tooltip="Clientes" data-page="clientes"><i data-lucide="users"></i><span>Clientes</span></a>
+      <a href="descuentos.html" class="sidebar__link" data-tooltip="Descuentos" data-page="descuentos"><i data-lucide="tag"></i><span>Descuentos</span></a>
+      <a href="caja.html" class="sidebar__link" data-tooltip="Caja" data-page="caja"><i data-lucide="wallet"></i><span>Caja</span></a>
+      <a href="comentarios.html" class="sidebar__link" data-tooltip="Comentarios" data-page="comentarios"><i data-lucide="message-square"></i><span>Comentarios</span></a>
+    </nav>
+
+    <!-- Seccion: Sistema -->
+    <span class="sidebar__section-label">SISTEMA</span>
+    <nav class="sidebar__nav sidebar__nav--secondary">
+      <a href="usuarios.html" class="sidebar__link" data-tooltip="Usuarios" data-page="usuarios"><i data-lucide="user-cog"></i><span>Usuarios</span></a>
+      <a href="notificaciones.html" class="sidebar__link" data-tooltip="Notificaciones" data-page="notificaciones"><i data-lucide="bell-ring"></i><span>Notificaciones</span></a>
+      <a href="configuracion.html" class="sidebar__link" data-tooltip="Configuracion" data-page="configuracion"><i data-lucide="settings"></i><span>Configuracion</span></a>
+      <a href="ayuda.html" class="sidebar__link" data-tooltip="Ayuda" data-page="ayuda"><i data-lucide="help-circle"></i><span>Ayuda</span></a>
+    </nav>
+
+    <!-- Perfil del usuario administrador -->
+    <div class="sidebar__footer">
+      <div class="sidebar__user">
+        <div class="sidebar__user-avatar">JP</div>
+        <div class="sidebar__user-info"><span class="sidebar__user-name">Juan Perez</span><span class="sidebar__user-role">Administrador</span></div>
+        <button class="sidebar__logout" title="Cerrar sesion"><i data-lucide="log-out"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       CONTENIDO PRINCIPAL — Inventario / Entradas y salidas de stock
+       ============================================================ -->
+  <main class="main" id="main">
+
+    <!-- ============================================================
+         HEADER — Titulo de pagina, buscador y acciones rapidas
+         ============================================================ -->
+    <header class="header">
+      <div class="header__left">
+        <button class="header__menu-btn" id="menuBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
+        <div class="header__text">
+          <h1 class="header__title">Inventario</h1>
+          <p class="header__subtitle">Gestion de stock, entradas y salidas</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <div class="header__search"><i data-lucide="search"></i><input type="text" placeholder="Buscar producto..."></div>
+        <button class="theme-toggle" id="themeToggle" title="Cambiar tema"><i data-lucide="moon"></i></button>
+        <button class="header__icon-btn" title="Notificaciones"><i data-lucide="bell"></i><span class="header__badge">7</span></button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ============================================================
+           METRICAS — Resumen de inventario
+           ============================================================ -->
+      <section class="metrics">
+        <!-- Metrica: Total productos -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Total productos</span>
+            <div class="metric__icon metric__icon--blue"><i data-lucide="package"></i></div>
+          </div>
+          <span class="metric__value">486</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +24</span>
+            <span class="metric__period">este mes</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--blue" style="width:75%"></div></div>
+        </div>
+        <!-- Metrica: Entradas del mes -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Entradas del mes</span>
+            <div class="metric__icon metric__icon--green"><i data-lucide="arrow-down-circle"></i></div>
+          </div>
+          <span class="metric__value">342</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +18%</span>
+            <span class="metric__period">vs mes anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--green" style="width:68%"></div></div>
+        </div>
+        <!-- Metrica: Salidas del mes -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Salidas del mes</span>
+            <div class="metric__icon metric__icon--orange"><i data-lucide="arrow-up-circle"></i></div>
+          </div>
+          <span class="metric__value">289</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +12%</span>
+            <span class="metric__period">vs mes anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--orange" style="width:56%"></div></div>
+        </div>
+        <!-- Metrica: Alertas de stock bajo -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Stock bajo</span>
+            <div class="metric__icon metric__icon--purple"><i data-lucide="alert-triangle"></i></div>
+          </div>
+          <span class="metric__value">14</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--down"><i data-lucide="trending-down"></i> +5</span>
+            <span class="metric__period">requieren atencion</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--purple" style="width:18%"></div></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           ACCIONES RAPIDAS — Botones de entrada y salida de producto
+           Tabs para cambiar entre formulario de entrada y salida
+           ============================================================ -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">Registrar movimiento de inventario</h2>
+        </div>
+
+        <!-- Tabs: Entrada / Salida -->
+        <div class="inv-tabs">
+          <button class="inv-tab inv-tab--active" data-tab="entrada" id="tabEntrada">
+            <i data-lucide="arrow-down-circle" style="width:16px;height:16px"></i>
+            Entrada de producto
+          </button>
+          <button class="inv-tab" data-tab="salida" id="tabSalida">
+            <i data-lucide="arrow-up-circle" style="width:16px;height:16px"></i>
+            Salida de producto
+          </button>
+        </div>
+
+        <!-- Formulario de movimiento -->
+        <div class="form-grid" style="margin-top:16px">
+          <!-- Campo: Producto -->
+          <div class="form-group">
+            <label class="form-label">Producto</label>
+            <select class="dropdown" id="invProduct">
+              <option value="">Seleccionar producto...</option>
+              <option value="SKU-0012">SKU-0012 — iPhone 15 Pro 256GB</option>
+              <option value="SKU-0034">SKU-0034 — MacBook Air M3 15"</option>
+              <option value="SKU-0056">SKU-0056 — AirPods Pro 2da Gen</option>
+              <option value="SKU-0078">SKU-0078 — Samsung Galaxy S24 Ultra</option>
+              <option value="SKU-0091">SKU-0091 — Nike Air Max 90</option>
+              <option value="SKU-0103">SKU-0103 — Adidas Ultraboost 23</option>
+              <option value="SKU-0115">SKU-0115 — Sony WH-1000XM5</option>
+              <option value="SKU-0127">SKU-0127 — Levi's 501 Original Fit</option>
+              <option value="SKU-0139">SKU-0139 — iPad Air M2 11"</option>
+              <option value="SKU-0142">SKU-0142 — Dyson V15 Detect</option>
+              <option value="SKU-0155">SKU-0155 — Zara Blazer Oversize</option>
+              <option value="SKU-0168">SKU-0168 — Apple Watch Series 9</option>
+            </select>
+          </div>
+          <!-- Campo: Cantidad -->
+          <div class="form-group">
+            <label class="form-label">Cantidad</label>
+            <input type="number" class="form-input" id="invQty" placeholder="0" min="1">
+          </div>
+          <!-- Campo: Fecha -->
+          <div class="form-group">
+            <label class="form-label">Fecha</label>
+            <input type="date" class="form-input" id="invDate" value="2026-03-06">
+          </div>
+          <!-- Campo: Motivo (solo visible en el contexto) -->
+          <div class="form-group">
+            <label class="form-label" id="labelMotivo">Motivo</label>
+            <select class="dropdown" id="invReason">
+              <option value="compra-proveedor">Compra a proveedor</option>
+              <option value="devolucion-cliente">Devolucion de cliente</option>
+              <option value="ajuste-inventario">Ajuste de inventario</option>
+              <option value="transferencia">Transferencia entre almacenes</option>
+              <option value="produccion">Produccion interna</option>
+            </select>
+          </div>
+          <!-- Campo: Notas -->
+          <div class="form-group" style="grid-column: 1 / -1">
+            <label class="form-label">Notas (opcional)</label>
+            <input type="text" class="form-input" id="invNotes" placeholder="Agregar observaciones del movimiento...">
+          </div>
+        </div>
+        <!-- Boton: Registrar -->
+        <button class="btn btn--primary" style="margin-top:12px" id="btnRegisterMov">
+          <i data-lucide="check-circle" style="width:16px;height:16px;margin-right:6px"></i>
+          <span id="btnRegisterText">Registrar entrada</span>
+        </button>
+      </div>
+
+      <!-- ============================================================
+           VISTA — Tabs para alternar entre Stock actual e Historial
+           ============================================================ -->
+      <div class="card">
+        <!-- Tabs: Stock actual / Historial -->
+        <div class="inv-tabs" id="viewTabs">
+          <button class="inv-tab inv-tab--active" data-view="stock" id="tabStock">
+            <i data-lucide="package-search" style="width:16px;height:16px"></i>
+            Stock actual
+          </button>
+          <button class="inv-tab" data-view="historial" id="tabHistorial">
+            <i data-lucide="history" style="width:16px;height:16px"></i>
+            Historial de movimientos
+          </button>
+        </div>
+
+        <!-- Panel: Historial de movimientos -->
+        <div class="inv-view" id="viewHistorial" style="display:none">
+          <div class="card__header" style="padding-top:16px">
+            <h2 class="card__title">Historial de movimientos</h2>
+            <div class="card__header-actions">
+              <select class="dropdown" id="filterMovType">
+                <option value="">Todos los movimientos</option>
+                <option value="Entrada">Entradas</option>
+                <option value="Salida">Salidas</option>
+              </select>
+              <button class="btn btn--primary btn--sm"><i data-lucide="download" style="width:14px;height:14px"></i> Exportar</button>
+            </div>
+          </div>
+        <div class="table-wrapper">
+          <table class="table" id="movementsTable">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Producto</th>
+                <th>SKU</th>
+                <th>Cantidad</th>
+                <th>Motivo</th>
+                <th>Responsable</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Movimiento: Entrada — iPhone 15 Pro -->
+              <tr>
+                <td>6 Mar 2026</td>
+                <td><span class="badge badge--success">Entrada</span></td>
+                <td>iPhone 15 Pro 256GB</td>
+                <td class="table__sku">SKU-0012</td>
+                <td><span style="color:var(--color-success);font-weight:600">+50</span></td>
+                <td>Compra a proveedor</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--blue">JP</div><span>Juan Perez</span></div></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Movimiento: Salida — AirPods Pro -->
+              <tr>
+                <td>6 Mar 2026</td>
+                <td><span class="badge badge--danger">Salida</span></td>
+                <td>AirPods Pro 2da Gen</td>
+                <td class="table__sku">SKU-0056</td>
+                <td><span style="color:var(--color-danger);font-weight:600">-12</span></td>
+                <td>Venta online</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--pink">ML</div><span>Maria Lopez</span></div></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Movimiento: Entrada — MacBook Air M3 -->
+              <tr>
+                <td>5 Mar 2026</td>
+                <td><span class="badge badge--success">Entrada</span></td>
+                <td>MacBook Air M3 15"</td>
+                <td class="table__sku">SKU-0034</td>
+                <td><span style="color:var(--color-success);font-weight:600">+20</span></td>
+                <td>Compra a proveedor</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--blue">JP</div><span>Juan Perez</span></div></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Movimiento: Salida — Nike Air Max -->
+              <tr>
+                <td>5 Mar 2026</td>
+                <td><span class="badge badge--danger">Salida</span></td>
+                <td>Nike Air Max 90</td>
+                <td class="table__sku">SKU-0091</td>
+                <td><span style="color:var(--color-danger);font-weight:600">-8</span></td>
+                <td>Venta online</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--green">AT</div><span>Ana Torres</span></div></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Movimiento: Entrada — Devolucion Galaxy S24 -->
+              <tr>
+                <td>5 Mar 2026</td>
+                <td><span class="badge badge--success">Entrada</span></td>
+                <td>Samsung Galaxy S24 Ultra</td>
+                <td class="table__sku">SKU-0078</td>
+                <td><span style="color:var(--color-success);font-weight:600">+3</span></td>
+                <td>Devolucion de cliente</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--pink">ML</div><span>Maria Lopez</span></div></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Movimiento: Salida — Levi's 501 -->
+              <tr>
+                <td>4 Mar 2026</td>
+                <td><span class="badge badge--danger">Salida</span></td>
+                <td>Levi's 501 Original Fit</td>
+                <td class="table__sku">SKU-0127</td>
+                <td><span style="color:var(--color-danger);font-weight:600">-15</span></td>
+                <td>Venta online</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--blue">JP</div><span>Juan Perez</span></div></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Movimiento: Salida — Ajuste iPad Air -->
+              <tr>
+                <td>4 Mar 2026</td>
+                <td><span class="badge badge--danger">Salida</span></td>
+                <td>iPad Air M2 11"</td>
+                <td class="table__sku">SKU-0139</td>
+                <td><span style="color:var(--color-danger);font-weight:600">-2</span></td>
+                <td>Ajuste de inventario</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--green">AT</div><span>Ana Torres</span></div></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Movimiento: Entrada — Adidas Ultraboost -->
+              <tr>
+                <td>3 Mar 2026</td>
+                <td><span class="badge badge--success">Entrada</span></td>
+                <td>Adidas Ultraboost 23</td>
+                <td class="table__sku">SKU-0103</td>
+                <td><span style="color:var(--color-success);font-weight:600">+30</span></td>
+                <td>Compra a proveedor</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--blue">JP</div><span>Juan Perez</span></div></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Movimiento: Salida — Dyson V15 -->
+              <tr>
+                <td>3 Mar 2026</td>
+                <td><span class="badge badge--danger">Salida</span></td>
+                <td>Dyson V15 Detect</td>
+                <td class="table__sku">SKU-0142</td>
+                <td><span style="color:var(--color-danger);font-weight:600">-4</span></td>
+                <td>Venta online</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--pink">ML</div><span>Maria Lopez</span></div></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Movimiento: Entrada — Apple Watch -->
+              <tr>
+                <td>2 Mar 2026</td>
+                <td><span class="badge badge--success">Entrada</span></td>
+                <td>Apple Watch Series 9</td>
+                <td class="table__sku">SKU-0168</td>
+                <td><span style="color:var(--color-success);font-weight:600">+25</span></td>
+                <td>Compra a proveedor</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--green">AT</div><span>Ana Torres</span></div></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Movimiento: Salida — Sony WH-1000XM5 -->
+              <tr>
+                <td>2 Mar 2026</td>
+                <td><span class="badge badge--danger">Salida</span></td>
+                <td>Sony WH-1000XM5</td>
+                <td class="table__sku">SKU-0115</td>
+                <td><span style="color:var(--color-danger);font-weight:600">-6</span></td>
+                <td>Venta online</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--blue">JP</div><span>Juan Perez</span></div></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Movimiento: Entrada — Transferencia Zara -->
+              <tr>
+                <td>1 Mar 2026</td>
+                <td><span class="badge badge--success">Entrada</span></td>
+                <td>Zara Blazer Oversize</td>
+                <td class="table__sku">SKU-0155</td>
+                <td><span style="color:var(--color-success);font-weight:600">+40</span></td>
+                <td>Transferencia entre almacenes</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--pink">ML</div><span>Maria Lopez</span></div></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        </div><!-- fin viewHistorial -->
+
+        <!-- Panel: Stock actual -->
+        <div class="inv-view" id="viewStock">
+          <div class="card__header" style="padding-top:16px">
+            <h2 class="card__title">Stock actual</h2>
+            <div class="card__header-actions">
+              <select class="dropdown" id="filterCategory">
+                <option value="">Todas las categorias</option>
+                <option value="Electronica">Electronica</option>
+                <option value="Ropa y Moda">Ropa y Moda</option>
+                <option value="Hogar">Hogar</option>
+                <option value="Deportes">Deportes</option>
+                <option value="Accesorios">Accesorios</option>
+              </select>
+              <select class="dropdown" id="filterStock">
+                <option value="">Todo el stock</option>
+                <option value="Disponible">Disponible</option>
+                <option value="Stock bajo">Stock bajo</option>
+                <option value="Agotado">Agotado</option>
+              </select>
+            </div>
+          </div>
+        <div class="table-wrapper">
+          <table class="table" id="inventoryTable">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Producto</th>
+                <th>Categoria</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Fila: iPhone 15 Pro 256GB -->
+              <tr>
+                <td class="table__sku">SKU-0012</td>
+                <td>iPhone 15 Pro 256GB</td>
+                <td><span class="table__category table__category--electronica">Electronica</span></td>
+                <td class="table__money">$1,199.00</td>
+                <td><span class="stock-indicator stock-indicator--ok">84</span></td>
+                <td><span class="badge badge--success">Disponible</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Fila: MacBook Air M3 15" -->
+              <tr>
+                <td class="table__sku">SKU-0034</td>
+                <td>MacBook Air M3 15"</td>
+                <td><span class="table__category table__category--electronica">Electronica</span></td>
+                <td class="table__money">$1,299.00</td>
+                <td><span class="stock-indicator stock-indicator--ok">42</span></td>
+                <td><span class="badge badge--success">Disponible</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Fila: AirPods Pro 2da Gen -->
+              <tr>
+                <td class="table__sku">SKU-0056</td>
+                <td>AirPods Pro 2da Gen</td>
+                <td><span class="table__category table__category--accesorios">Accesorios</span></td>
+                <td class="table__money">$249.00</td>
+                <td><span class="stock-indicator stock-indicator--low">8</span></td>
+                <td><span class="badge badge--warning">Stock bajo</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Fila: Samsung Galaxy S24 Ultra -->
+              <tr>
+                <td class="table__sku">SKU-0078</td>
+                <td>Samsung Galaxy S24 Ultra</td>
+                <td><span class="table__category table__category--electronica">Electronica</span></td>
+                <td class="table__money">$1,199.00</td>
+                <td><span class="stock-indicator stock-indicator--ok">56</span></td>
+                <td><span class="badge badge--success">Disponible</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Fila: Nike Air Max 90 -->
+              <tr>
+                <td class="table__sku">SKU-0091</td>
+                <td>Nike Air Max 90</td>
+                <td><span class="table__category table__category--deportes">Deportes</span></td>
+                <td class="table__money">$149.00</td>
+                <td><span class="stock-indicator stock-indicator--ok">120</span></td>
+                <td><span class="badge badge--success">Disponible</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Fila: Adidas Ultraboost 23 -->
+              <tr>
+                <td class="table__sku">SKU-0103</td>
+                <td>Adidas Ultraboost 23</td>
+                <td><span class="table__category table__category--deportes">Deportes</span></td>
+                <td class="table__money">$189.00</td>
+                <td><span class="stock-indicator stock-indicator--low">5</span></td>
+                <td><span class="badge badge--warning">Stock bajo</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Fila: Sony WH-1000XM5 -->
+              <tr>
+                <td class="table__sku">SKU-0115</td>
+                <td>Sony WH-1000XM5</td>
+                <td><span class="table__category table__category--electronica">Electronica</span></td>
+                <td class="table__money">$349.00</td>
+                <td><span class="stock-indicator stock-indicator--out">0</span></td>
+                <td><span class="badge badge--danger">Agotado</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Fila: Levi's 501 Original Fit -->
+              <tr>
+                <td class="table__sku">SKU-0127</td>
+                <td>Levi's 501 Original Fit</td>
+                <td><span class="table__category table__category--ropa">Ropa y Moda</span></td>
+                <td class="table__money">$69.50</td>
+                <td><span class="stock-indicator stock-indicator--ok">200</span></td>
+                <td><span class="badge badge--success">Disponible</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Fila: iPad Air M2 11" -->
+              <tr>
+                <td class="table__sku">SKU-0139</td>
+                <td>iPad Air M2 11"</td>
+                <td><span class="table__category table__category--electronica">Electronica</span></td>
+                <td class="table__money">$599.00</td>
+                <td><span class="stock-indicator stock-indicator--low">3</span></td>
+                <td><span class="badge badge--warning">Stock bajo</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Fila: Dyson V15 Detect -->
+              <tr>
+                <td class="table__sku">SKU-0142</td>
+                <td>Dyson V15 Detect</td>
+                <td><span class="table__category table__category--hogar">Hogar</span></td>
+                <td class="table__money">$749.00</td>
+                <td><span class="stock-indicator stock-indicator--ok">28</span></td>
+                <td><span class="badge badge--success">Disponible</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Fila: Zara Blazer Oversize -->
+              <tr>
+                <td class="table__sku">SKU-0155</td>
+                <td>Zara Blazer Oversize</td>
+                <td><span class="table__category table__category--ropa">Ropa y Moda</span></td>
+                <td class="table__money">$89.90</td>
+                <td><span class="stock-indicator stock-indicator--out">0</span></td>
+                <td><span class="badge badge--danger">Agotado</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Fila: Apple Watch Series 9 -->
+              <tr>
+                <td class="table__sku">SKU-0168</td>
+                <td>Apple Watch Series 9</td>
+                <td><span class="table__category table__category--accesorios">Accesorios</span></td>
+                <td class="table__money">$399.00</td>
+                <td><span class="stock-indicator stock-indicator--ok">65</span></td>
+                <td><span class="badge badge--success">Disponible</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        </div><!-- fin viewStock -->
+
+      </div><!-- fin card con tabs -->
+    </div>
+
+    <!-- ============================================================
+         FOOTER — Pie de pagina con copyright
+         ============================================================ -->
+    <footer class="page-footer">&copy; 2026 <a href="#">Dashify Store</a>. Todos los derechos reservados.</footer>
+  </main>
+
+  <!-- ============================================================
+       SCRIPTS — jQuery, DataTables, app.js
+       ============================================================ -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+  <script src="app.js"></script>
+
+  <!-- Inicializacion de DataTables y logica de tabs entrada/salida -->
+  <script>
+    $(document).ready(function() {
+
+      // ---- DataTable: Historial de movimientos ----
+      var movTable = $('#movementsTable').DataTable({
+        language: {
+          search: "Buscar:",
+          lengthMenu: "Mostrar _MENU_ registros",
+          info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+          infoEmpty: "Sin registros",
+          infoFiltered: "(filtrado de _MAX_ registros)",
+          zeroRecords: "No se encontraron resultados",
+          paginate: { first: "Primero", last: "Ultimo", next: "Sig.", previous: "Ant." }
+        },
+        pageLength: 10,
+        ordering: true,
+        responsive: true,
+        order: [[0, 'desc']],
+        columnDefs: [{ orderable: false, searchable: false, targets: -1 }]
+      });
+
+      // Filtro por tipo de movimiento (columna 1)
+      $('#filterMovType').on('change', function() {
+        movTable.column(1).search(this.value).draw();
+      });
+
+      // ---- DataTable: Stock actual ----
+      var invTable = $('#inventoryTable').DataTable({
+        language: {
+          search: "Buscar:",
+          lengthMenu: "Mostrar _MENU_ registros",
+          info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+          infoEmpty: "Sin registros",
+          infoFiltered: "(filtrado de _MAX_ registros)",
+          zeroRecords: "No se encontraron resultados",
+          paginate: { first: "Primero", last: "Ultimo", next: "Sig.", previous: "Ant." }
+        },
+        pageLength: 10,
+        ordering: true,
+        responsive: true,
+        columnDefs: [{ orderable: false, searchable: false, targets: -1 }]
+      });
+
+      // Filtro por categoria (columna 2)
+      $('#filterCategory').on('change', function() {
+        invTable.column(2).search(this.value).draw();
+      });
+      // Filtro por estado de stock (columna 5)
+      $('#filterStock').on('change', function() {
+        invTable.column(5).search(this.value).draw();
+      });
+    });
+
+    // ---- Logica de Tabs: Entrada / Salida ----
+    var tabEntrada = document.getElementById('tabEntrada');
+    var tabSalida = document.getElementById('tabSalida');
+    var btnText = document.getElementById('btnRegisterText');
+    var reasonSelect = document.getElementById('invReason');
+
+    // Motivos segun tipo de movimiento
+    var motivosEntrada = [
+      { value: 'compra-proveedor', text: 'Compra a proveedor' },
+      { value: 'devolucion-cliente', text: 'Devolucion de cliente' },
+      { value: 'ajuste-inventario', text: 'Ajuste de inventario' },
+      { value: 'transferencia', text: 'Transferencia entre almacenes' },
+      { value: 'produccion', text: 'Produccion interna' }
+    ];
+
+    var motivosSalida = [
+      { value: 'venta-online', text: 'Venta online' },
+      { value: 'venta-tienda', text: 'Venta en tienda' },
+      { value: 'devolucion-proveedor', text: 'Devolucion a proveedor' },
+      { value: 'ajuste-inventario', text: 'Ajuste de inventario' },
+      { value: 'producto-danado', text: 'Producto danado / merma' },
+      { value: 'transferencia', text: 'Transferencia entre almacenes' }
+    ];
+
+    function updateReasonOptions(motivos) {
+      // Actualizar el select nativo
+      reasonSelect.innerHTML = '';
+      motivos.forEach(function(m) {
+        var opt = document.createElement('option');
+        opt.value = m.value;
+        opt.textContent = m.text;
+        reasonSelect.appendChild(opt);
+      });
+      // Reconstruir el custom select si existe
+      var wrapper = reasonSelect.previousElementSibling;
+      if (wrapper && wrapper.classList.contains('custom-select')) {
+        wrapper.remove();
+        reasonSelect.classList.remove('hidden-native');
+        initCustomSelects();
+      }
+    }
+
+    function setActiveTab(activeTab) {
+      tabEntrada.classList.remove('inv-tab--active');
+      tabSalida.classList.remove('inv-tab--active');
+      activeTab.classList.add('inv-tab--active');
+    }
+
+    tabEntrada.addEventListener('click', function() {
+      setActiveTab(this);
+      btnText.textContent = 'Registrar entrada';
+      updateReasonOptions(motivosEntrada);
+    });
+
+    tabSalida.addEventListener('click', function() {
+      setActiveTab(this);
+      btnText.textContent = 'Registrar salida';
+      updateReasonOptions(motivosSalida);
+    });
+
+    // ---- Logica de Tabs: Stock actual / Historial ----
+    var tabStock = document.getElementById('tabStock');
+    var tabHistorial = document.getElementById('tabHistorial');
+    var viewStock = document.getElementById('viewStock');
+    var viewHistorial = document.getElementById('viewHistorial');
+
+    tabStock.addEventListener('click', function() {
+      tabStock.classList.add('inv-tab--active');
+      tabHistorial.classList.remove('inv-tab--active');
+      viewStock.style.display = '';
+      viewHistorial.style.display = 'none';
+      // Recalcular columnas de DataTable al hacerla visible
+      invTable.columns.adjust().responsive.recalc();
+    });
+
+    tabHistorial.addEventListener('click', function() {
+      tabHistorial.classList.add('inv-tab--active');
+      tabStock.classList.remove('inv-tab--active');
+      viewHistorial.style.display = '';
+      viewStock.style.display = 'none';
+      // Recalcular columnas de DataTable al hacerla visible
+      movTable.columns.adjust().responsive.recalc();
+    });
+  </script>
+</body>
+</html>

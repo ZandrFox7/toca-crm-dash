@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- ============================================================
+       META — Configuracion basica del documento
+       ============================================================ -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analiticas — Dashify Store</title>
+
+  <!-- ============================================================
+       FUENTES — Google Fonts (Inter + Plus Jakarta Sans)
+       ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- ============================================================
+       ESTILOS — Hoja principal
+       ============================================================ -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- ============================================================
+       SCRIPTS — Chart.js para graficos + Lucide para iconos
+       ============================================================ -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.309.0/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+  <!-- Overlay para el menu movil -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ============================================================
+       SIDEBAR — Menu lateral de navegacion del e-commerce
+       Secciones: Catalogo, Ventas, Marketing, Sistema
+       ============================================================ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="sidebar__title">Dashify</span>
+    </div>
+    <div class="sidebar__divider"></div>
+
+    <!-- Seccion: Vista general -->
+    <span class="sidebar__section-label">GENERAL</span>
+    <nav class="sidebar__nav">
+      <a href="index.html" class="sidebar__link" data-tooltip="Dashboard" data-page="index"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+      <a href="analiticas.html" class="sidebar__link" data-tooltip="Analiticas" data-page="analiticas"><i data-lucide="bar-chart-3"></i><span>Analiticas</span></a>
+      <a href="reportes.html" class="sidebar__link" data-tooltip="Reportes" data-page="reportes"><i data-lucide="file-text"></i><span>Reportes</span></a>
+      <a href="calendario.html" class="sidebar__link" data-tooltip="Calendario" data-page="calendario"><i data-lucide="calendar"></i><span>Calendario</span></a>
+    </nav>
+
+    <!-- Seccion: Catalogo de productos -->
+    <span class="sidebar__section-label">CATALOGO</span>
+    <nav class="sidebar__nav">
+      <a href="productos.html" class="sidebar__link" data-tooltip="Productos" data-page="productos"><i data-lucide="package"></i><span>Productos</span></a>
+      <a href="inventario.html" class="sidebar__link" data-tooltip="Inventario" data-page="inventario"><i data-lucide="warehouse"></i><span>Inventario</span></a>
+      <a href="categorias.html" class="sidebar__link" data-tooltip="Categorias" data-page="categorias"><i data-lucide="grid-3x3"></i><span>Categorias</span></a>
+      <a href="proveedores.html" class="sidebar__link" data-tooltip="Proveedores" data-page="proveedores"><i data-lucide="truck"></i><span>Proveedores</span></a>
+    </nav>
+
+    <!-- Seccion: Ventas y clientes -->
+    <span class="sidebar__section-label">VENTAS</span>
+    <nav class="sidebar__nav">
+      <a href="pedidos.html" class="sidebar__link" data-tooltip="Pedidos" data-page="pedidos"><i data-lucide="shopping-cart"></i><span>Pedidos</span></a>
+      <a href="clientes.html" class="sidebar__link" data-tooltip="Clientes" data-page="clientes"><i data-lucide="users"></i><span>Clientes</span></a>
+      <a href="descuentos.html" class="sidebar__link" data-tooltip="Descuentos" data-page="descuentos"><i data-lucide="tag"></i><span>Descuentos</span></a>
+      <a href="caja.html" class="sidebar__link" data-tooltip="Caja" data-page="caja"><i data-lucide="wallet"></i><span>Caja</span></a>
+      <a href="comentarios.html" class="sidebar__link" data-tooltip="Comentarios" data-page="comentarios"><i data-lucide="message-square"></i><span>Comentarios</span></a>
+    </nav>
+
+    <!-- Seccion: Sistema -->
+    <span class="sidebar__section-label">SISTEMA</span>
+    <nav class="sidebar__nav sidebar__nav--secondary">
+      <a href="usuarios.html" class="sidebar__link" data-tooltip="Usuarios" data-page="usuarios"><i data-lucide="user-cog"></i><span>Usuarios</span></a>
+      <a href="notificaciones.html" class="sidebar__link" data-tooltip="Notificaciones" data-page="notificaciones"><i data-lucide="bell-ring"></i><span>Notificaciones</span></a>
+      <a href="configuracion.html" class="sidebar__link" data-tooltip="Configuracion" data-page="configuracion"><i data-lucide="settings"></i><span>Configuracion</span></a>
+      <a href="ayuda.html" class="sidebar__link" data-tooltip="Ayuda" data-page="ayuda"><i data-lucide="help-circle"></i><span>Ayuda</span></a>
+    </nav>
+
+    <!-- Perfil del usuario administrador -->
+    <div class="sidebar__footer">
+      <div class="sidebar__user">
+        <div class="sidebar__user-avatar">JP</div>
+        <div class="sidebar__user-info"><span class="sidebar__user-name">Juan Perez</span><span class="sidebar__user-role">Administrador</span></div>
+        <button class="sidebar__logout" title="Cerrar sesion"><i data-lucide="log-out"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       CONTENIDO PRINCIPAL — Analiticas / Metricas de rendimiento
+       ============================================================ -->
+  <main class="main" id="main">
+
+    <!-- ============================================================
+         HEADER — Titulo de pagina, selector de periodo y acciones
+         ============================================================ -->
+    <header class="header">
+      <div class="header__left">
+        <button class="header__menu-btn" id="menuBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
+        <div class="header__text">
+          <h1 class="header__title">Analiticas</h1>
+          <p class="header__subtitle">Metricas de rendimiento de la tienda</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <!-- Selector de periodo de tiempo para las analiticas -->
+        <select class="dropdown" id="analyticsPeriod">
+          <option value="7d">Ultimos 7 dias</option>
+          <option value="30d" selected>Ultimos 30 dias</option>
+          <option value="90d">Ultimos 90 dias</option>
+          <option value="1y">Este ano</option>
+        </select>
+        <button class="theme-toggle" id="themeToggle" title="Cambiar tema"><i data-lucide="moon"></i></button>
+        <button class="header__icon-btn" title="Notificaciones"><i data-lucide="bell"></i><span class="header__badge">7</span></button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ============================================================
+           METRICAS — KPIs de rendimiento (ingresos, visitas, conversion, abandono)
+           ============================================================ -->
+      <section class="metrics">
+        <!-- Metrica: Ingresos totales del periodo -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Ingresos totales</span>
+            <div class="metric__icon metric__icon--blue"><i data-lucide="dollar-sign"></i></div>
+          </div>
+          <span class="metric__value">$184,250</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +18.3%</span>
+            <span class="metric__period">vs periodo anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--blue" style="width:78%"></div></div>
+        </div>
+        <!-- Metrica: Visitantes unicos -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Visitantes unicos</span>
+            <div class="metric__icon metric__icon--green"><i data-lucide="eye"></i></div>
+          </div>
+          <span class="metric__value">45,820</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +8.7%</span>
+            <span class="metric__period">vs periodo anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--green" style="width:65%"></div></div>
+        </div>
+        <!-- Metrica: Tasa de conversion -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Tasa conversion</span>
+            <div class="metric__icon metric__icon--orange"><i data-lucide="target"></i></div>
+          </div>
+          <span class="metric__value">3.8%</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +0.4%</span>
+            <span class="metric__period">vs periodo anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--orange" style="width:38%"></div></div>
+        </div>
+        <!-- Metrica: Carrito abandonado -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Carrito abandonado</span>
+            <div class="metric__icon metric__icon--purple"><i data-lucide="shopping-cart"></i></div>
+          </div>
+          <span class="metric__value">68.2%</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--down"><i data-lucide="trending-down"></i> -3.1%</span>
+            <span class="metric__period">vs periodo anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--purple" style="width:68%"></div></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           GRAFICOS PRINCIPALES — Ingresos vs Pedidos + Ventas por categoria
+           ============================================================ -->
+      <section class="charts-row">
+        <!-- Grafico: Ingresos vs Pedidos (linea con doble eje Y) -->
+        <div class="card chart-card chart-card--large">
+          <div class="card__header">
+            <h2 class="card__title">Ingresos vs Pedidos</h2>
+            <div class="card__header-actions">
+              <select class="dropdown" id="revenueView">
+                <option value="monthly" selected>Mensual</option>
+                <option value="weekly">Semanal</option>
+                <option value="daily">Diario</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-wrapper"><canvas id="revenueChart"></canvas></div>
+        </div>
+        <!-- Grafico: Distribucion de ventas por categoria (dona) -->
+        <div class="card chart-card">
+          <div class="card__header">
+            <h2 class="card__title">Ventas por categoria</h2>
+          </div>
+          <div class="chart-wrapper"><canvas id="categorySalesChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TABLA + GRAFICO — Productos mas vendidos + Fuentes de trafico
+           ============================================================ -->
+      <section class="charts-row">
+        <!-- Tabla: Top productos mas vendidos con metricas -->
+        <div class="card chart-card chart-card--large">
+          <div class="card__header">
+            <h2 class="card__title">Productos mas vendidos</h2>
+          </div>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr><th>Producto</th><th>Unidades</th><th>Ingresos</th><th class="hide-mobile">Devol.</th><th class="hide-mobile">Rating</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>iPhone 15 Pro</td><td>324</td><td class="table__money">$388,476</td><td class="hide-mobile">2.1%</td><td class="hide-mobile">4.8</td></tr>
+                <tr><td>MacBook Air M3</td><td>186</td><td class="table__money">$241,614</td><td class="hide-mobile">1.2%</td><td class="hide-mobile">4.9</td></tr>
+                <tr><td>AirPods Pro 2</td><td>412</td><td class="table__money">$102,588</td><td class="hide-mobile">3.4%</td><td class="hide-mobile">4.7</td></tr>
+                <tr><td>Samsung Galaxy S24</td><td>198</td><td class="table__money">$173,448</td><td class="hide-mobile">2.8%</td><td class="hide-mobile">4.6</td></tr>
+                <tr><td>Nike Air Max 90</td><td>289</td><td class="table__money">$43,061</td><td class="hide-mobile">5.1%</td><td class="hide-mobile">4.4</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <!-- Grafico: Fuentes de trafico (dona) -->
+        <div class="card chart-card">
+          <div class="card__header">
+            <h2 class="card__title">Fuentes de trafico</h2>
+          </div>
+          <div class="chart-wrapper"><canvas id="trafficSourcesChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           GRAFICOS ADICIONALES — Ventas por dia + Tasa conversion + Ticket promedio
+           ============================================================ -->
+      <section class="charts-row">
+        <!-- Grafico: Ventas por dia de la semana (barras verticales) -->
+        <div class="card chart-card chart-card--large">
+          <div class="card__header">
+            <h2 class="card__title">Ventas por dia de la semana</h2>
+          </div>
+          <div class="chart-wrapper"><canvas id="salesByDayChart"></canvas></div>
+        </div>
+        <!-- Grafico: Tasa de conversion mensual (linea con area) -->
+        <div class="card chart-card">
+          <div class="card__header">
+            <h2 class="card__title">Tasa de conversion</h2>
+          </div>
+          <div class="chart-wrapper"><canvas id="conversionChart"></canvas></div>
+        </div>
+      </section>
+
+      <section class="charts-row">
+        <!-- Grafico: Ticket promedio por categoria (barras horizontales) -->
+        <div class="card chart-card chart-card--large">
+          <div class="card__header">
+            <h2 class="card__title">Ticket promedio por categoria</h2>
+          </div>
+          <div class="chart-wrapper"><canvas id="avgTicketChart"></canvas></div>
+        </div>
+        <!-- Grafico: Rendimiento mensual multidimensional (radar) -->
+        <div class="card chart-card">
+          <div class="card__header">
+            <h2 class="card__title">Rendimiento mensual</h2>
+          </div>
+          <div class="chart-wrapper"><canvas id="monthlyPerfChart"></canvas></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ============================================================
+         FOOTER — Pie de pagina con copyright
+         ============================================================ -->
+    <footer class="page-footer">&copy; 2026 <a href="#">Dashify Store</a>. Todos los derechos reservados.</footer>
+  </main>
+
+  <!-- ============================================================
+       SCRIPTS — app.js y graficos Chart.js
+       ============================================================ -->
+  <script src="app.js"></script>
+
+  <!-- ============================================================
+       GRAFICOS CHART.JS — Configuracion inline de todos los graficos
+       Incluye: 3 graficos mejorados + 4 graficos nuevos
+       Paleta de colores del sistema:
+         #1e40af (azul), #047857 (verde), #b45309 (naranja),
+         #6d28d9 (morado), #9f1239 (rojo), #0369a1 (cyan)
+       ============================================================ -->
+  <script>
+    // ================================================================
+    // UTILIDADES — Funciones auxiliares reutilizables para los graficos
+    // ================================================================
+
+    /**
+     * Crea un gradiente vertical para fondos de graficos de linea/barra.
+     * @param {CanvasRenderingContext2D} ctx - Contexto 2D del canvas
+     * @param {string} color - Color base en formato 'r,g,b' (sin alfa)
+     * @param {number} height - Altura del gradiente en pixeles (default 300)
+     * @returns {CanvasGradient} Gradiente de arriba (opaco) a abajo (transparente)
+     */
+    function createGradient(ctx, color, height = 300) {
+      const grad = ctx.createLinearGradient(0, 0, 0, height);
+      grad.addColorStop(0, 'rgba(' + color + ',0.25)');
+      grad.addColorStop(0.7, 'rgba(' + color + ',0.05)');
+      grad.addColorStop(1, 'rgba(' + color + ',0)');
+      return grad;
+    }
+
+    /**
+     * Formatea un numero como moneda (ej: 184250 -> "$184,250").
+     * Se usa en tooltips y escalas para mostrar valores legibles.
+     * @param {number} value - Valor numerico a formatear
+     * @returns {string} Valor formateado con signo de dolar y separadores
+     */
+    function formatCurrency(value) {
+      return '$' + value.toLocaleString('es-MX');
+    }
+
+    /**
+     * Plugin reutilizable para mostrar texto centrado dentro de graficos dona.
+     * Dibuja una linea principal (titulo) y una linea secundaria (subtitulo).
+     * Para usarlo, pasar en options.plugins las propiedades:
+     *   centerText: { main: 'Texto grande', sub: 'Texto chico' }
+     */
+    const centerTextPlugin = {
+      id: 'centerText',
+      // beforeDraw se ejecuta antes de renderizar el grafico
+      beforeDraw(chart) {
+        const opts = chart.options.plugins.centerText;
+        if (!opts) return; // Si no hay configuracion, no hacer nada
+
+        const { ctx, chartArea: { left, right, top, bottom } } = chart;
+        const centerX = (left + right) / 2;
+        const centerY = (top + bottom) / 2;
+
+        ctx.save();
+        // Linea principal — texto grande y en negrita
+        ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = getComputedStyle(document.documentElement)
+          .getPropertyValue('--text-primary').trim() || '#1e293b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(opts.main, centerX, centerY - 10);
+
+        // Linea secundaria — texto chico y gris
+        ctx.font = '500 11px Inter, sans-serif';
+        ctx.fillStyle = getComputedStyle(document.documentElement)
+          .getPropertyValue('--text-secondary').trim() || '#64748b';
+        ctx.fillText(opts.sub, centerX, centerY + 12);
+        ctx.restore();
+      }
+    };
+
+    // Registrar el plugin globalmente para que todos los graficos puedan usarlo
+    Chart.register(centerTextPlugin);
+
+    // ================================================================
+    // CONFIGURACION GLOBAL — Estilos por defecto para todos los graficos
+    // Estos valores aplican a todos los Chart.js de la pagina
+    // ================================================================
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = '#64748b'; // Color gris para textos de ejes y leyenda
+    Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(15, 23, 42, 0.9)';
+    Chart.defaults.plugins.tooltip.titleFont = { size: 12, weight: '600' };
+    Chart.defaults.plugins.tooltip.bodyFont = { size: 11 };
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+    Chart.defaults.plugins.tooltip.displayColors = true;
+    Chart.defaults.plugins.tooltip.boxPadding = 4;
+
+    // ================================================================
+    // GRAFICO 1 — INGRESOS vs PEDIDOS (linea con doble eje Y)
+    // ================================================================
+    // Que muestra: Evolucion mensual de ingresos ($) y numero de pedidos.
+    //   La linea azul (eje izquierdo) muestra ingresos con gradiente de area.
+    //   La linea verde punteada (eje derecho) muestra total de pedidos.
+    // Como modificar datos: Cambiar los arrays 'data' en cada dataset.
+    //   Las labels son los meses del eje X.
+    // Opciones clave:
+    //   - yAxisID: 'y' para ingresos (izq), 'y1' para pedidos (der)
+    //   - tension: 0.4 genera curvas suaves
+    //   - tooltip.callbacks formatea los valores como moneda o numero
+    // ================================================================
+    const revCtx = document.getElementById('revenueChart').getContext('2d');
+    const revGrad = createGradient(revCtx, '30,64,175', 300);
+
+    new Chart(revCtx, {
+      type: 'line',
+      data: {
+        labels: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+        datasets: [
+          {
+            label: 'Ingresos ($)',
+            // Datos mensuales de ingresos — modificar estos valores para actualizar
+            data: [82000, 91000, 88000, 102000, 115000, 128000, 135000, 142000, 156000, 148000, 168000, 184250],
+            borderColor: '#1e40af',
+            backgroundColor: revGrad,
+            borderWidth: 2.5,
+            fill: true,           // Rellena el area bajo la linea con el gradiente
+            tension: 0.4,         // Curva suave entre puntos
+            pointRadius: 3,       // Puntos visibles pero discretos
+            pointBackgroundColor: '#1e40af',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointHoverRadius: 6,  // Punto mas grande al pasar el mouse
+            pointHoverBackgroundColor: '#1e40af',
+            pointHoverBorderColor: '#fff',
+            pointHoverBorderWidth: 3,
+            yAxisID: 'y'          // Vinculado al eje Y izquierdo
+          },
+          {
+            label: 'Pedidos',
+            // Datos mensuales de pedidos — modificar para actualizar
+            data: [1200, 1350, 1280, 1520, 1680, 1890, 1960, 2100, 2280, 2150, 2450, 2847],
+            borderColor: '#047857',
+            borderWidth: 2,
+            borderDash: [6, 4],   // Linea punteada para diferenciar visualmente
+            fill: false,
+            tension: 0.4,
+            pointRadius: 3,
+            pointBackgroundColor: '#047857',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointHoverRadius: 5,
+            pointHoverBackgroundColor: '#047857',
+            yAxisID: 'y1'         // Vinculado al eje Y derecho
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { intersect: false, mode: 'index' }, // Tooltip muestra ambos datasets al hover
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { font: { size: 11, weight: '500' }, padding: 16, usePointStyle: true, pointStyleWidth: 8 }
+          },
+          tooltip: {
+            callbacks: {
+              // Formato personalizado: ingresos como moneda, pedidos como numero
+              label: function(context) {
+                if (context.datasetIndex === 0) {
+                  return ' Ingresos: ' + formatCurrency(context.raw);
+                }
+                return ' Pedidos: ' + context.raw.toLocaleString();
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: { font: { size: 11 } }
+          },
+          y: {
+            beginAtZero: true,
+            position: 'left',
+            border: { display: false },
+            grid: { color: 'rgba(0,0,0,0.04)', drawTicks: false },
+            ticks: {
+              font: { size: 11 },
+              // Mostrar valores abreviados: 82000 -> "$82k"
+              callback: function(v) { return '$' + (v / 1000) + 'k'; }
+            }
+          },
+          y1: {
+            beginAtZero: true,
+            position: 'right',
+            border: { display: false },
+            grid: { display: false }, // Sin grid para no duplicar lineas
+            ticks: {
+              font: { size: 11 },
+              callback: function(v) { return v.toLocaleString(); }
+            }
+          }
+        }
+      }
+    });
+
+    // ================================================================
+    // GRAFICO 2 — VENTAS POR CATEGORIA (dona con texto central)
+    // ================================================================
+    // Que muestra: Distribucion porcentual de ventas por categoria de producto.
+    //   El centro muestra el total de ingresos ($184k).
+    // Como modificar datos: Cambiar el array 'data' (porcentajes) y 'labels'.
+    //   Los colores corresponden 1:1 con las categorias.
+    // Opciones clave:
+    //   - cutout: '72%' controla el grosor del anillo (mayor = mas delgado)
+    //   - centerText plugin dibuja el texto dentro del hueco
+    //   - spacing: 4 agrega separacion entre segmentos
+    // ================================================================
+    new Chart(document.getElementById('categorySalesChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Electronica', 'Ropa', 'Hogar', 'Deportes', 'Accesorios'],
+        datasets: [{
+          data: [42, 18, 15, 14, 11],
+          backgroundColor: ['#1e40af', '#047857', '#b45309', '#6d28d9', '#0369a1'],
+          borderWidth: 0,
+          spacing: 4,          // Separacion entre segmentos de la dona
+          hoverOffset: 12,     // Desplazamiento al pasar el mouse
+          borderRadius: 4      // Bordes redondeados en cada segmento
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',          // Grosor del anillo (72% = delgado y elegante)
+        plugins: {
+          // Texto central — muestra el total de ingresos
+          centerText: { main: '$184k', sub: 'Total ingresos' },
+          legend: {
+            position: 'bottom',
+            labels: { padding: 16, usePointStyle: true, pointStyleWidth: 8, font: { size: 11, weight: '500' } }
+          },
+          tooltip: {
+            callbacks: {
+              // Muestra porcentaje en el tooltip: "Electronica: 42%"
+              label: function(context) {
+                return ' ' + context.label + ': ' + context.raw + '%';
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // ================================================================
+    // GRAFICO 3 — FUENTES DE TRAFICO (dona con texto central)
+    // ================================================================
+    // Que muestra: De donde vienen los visitantes (organico, redes, etc).
+    //   El centro muestra el total de visitas (45.8k).
+    // Como modificar datos: Cambiar el array 'data' (porcentajes) y 'labels'.
+    // Opciones clave:
+    //   - Misma estructura que categorySalesChart
+    //   - centerText muestra total de visitas
+    //   - hoverOffset: 12 da efecto de "pop" al hacer hover
+    // ================================================================
+    new Chart(document.getElementById('trafficSourcesChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Organico', 'Redes sociales', 'Anuncios pagados', 'Directo', 'Email'],
+        datasets: [{
+          data: [35, 24, 22, 12, 7],
+          backgroundColor: ['#1e40af', '#047857', '#b45309', '#6d28d9', '#9f1239'],
+          borderWidth: 0,
+          spacing: 4,
+          hoverOffset: 12,
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: {
+          // Texto central — muestra total de visitas del periodo
+          centerText: { main: '45.8k', sub: 'visitas totales' },
+          legend: {
+            position: 'bottom',
+            labels: { padding: 16, usePointStyle: true, pointStyleWidth: 8, font: { size: 11, weight: '500' } }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return ' ' + context.label + ': ' + context.raw + '%';
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // ================================================================
+    // GRAFICO 4 — VENTAS POR DIA DE LA SEMANA (barras verticales)
+    // ================================================================
+    // Que muestra: Volumen de ventas por cada dia de la semana.
+    //   Permite identificar los dias con mayor y menor actividad comercial.
+    // Como modificar datos: Cambiar el array 'data' con valores por dia (Lun-Dom).
+    // Opciones clave:
+    //   - borderRadius: 6 redondea la parte superior de las barras
+    //   - Se usa un gradiente vertical para dar profundidad visual
+    //   - maxBarThickness: 48 limita el ancho de las barras en pantallas grandes
+    // ================================================================
+    const dayCtx = document.getElementById('salesByDayChart').getContext('2d');
+    const dayGrad = createGradient(dayCtx, '30,64,175', 250);
+
+    new Chart(dayCtx, {
+      type: 'bar',
+      data: {
+        // Dias de la semana — de lunes a domingo
+        labels: ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'],
+        datasets: [{
+          label: 'Ventas ($)',
+          // Datos de ventas por dia — viernes y sabado suelen ser los mas altos
+          data: [24500, 21800, 23200, 26100, 32400, 35800, 19200],
+          backgroundColor: '#1e40af',
+          hoverBackgroundColor: '#1e3a8a',  // Tono mas oscuro al hover
+          borderRadius: 6,                   // Esquinas superiores redondeadas
+          borderSkipped: false,               // Aplica borderRadius a todos los lados
+          maxBarThickness: 48                 // Ancho maximo de cada barra
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }, // Sin leyenda — titulo de la card es suficiente
+          tooltip: {
+            callbacks: {
+              // Formato moneda en tooltip: "Lunes: $24,500"
+              label: function(context) {
+                return ' ' + formatCurrency(context.raw);
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: { font: { size: 11, weight: '500' } }
+          },
+          y: {
+            beginAtZero: true,
+            border: { display: false },
+            grid: { color: 'rgba(0,0,0,0.04)', drawTicks: false },
+            ticks: {
+              font: { size: 11 },
+              callback: function(v) { return '$' + (v / 1000) + 'k'; }
+            }
+          }
+        }
+      }
+    });
+
+    // ================================================================
+    // GRAFICO 5 — TASA DE CONVERSION MENSUAL (linea con area)
+    // ================================================================
+    // Que muestra: Evolucion de la tasa de conversion (visitantes -> compradores)
+    //   a lo largo de los ultimos 6 meses. Permite ver tendencias y estacionalidad.
+    // Como modificar datos: Cambiar arrays 'labels' y 'data' con meses y porcentajes.
+    // Opciones clave:
+    //   - fill: true con gradiente verde para visualizar el area bajo la curva
+    //   - suggestedMin/suggestedMax centra la escala alrededor de valores reales
+    //   - pointBackgroundColor blanco con borde verde para contraste
+    // ================================================================
+    const convCtx = document.getElementById('conversionChart').getContext('2d');
+    const convGrad = createGradient(convCtx, '4,120,87', 200); // Verde (#047857)
+
+    new Chart(convCtx, {
+      type: 'line',
+      data: {
+        // Ultimos 6 meses de tasa de conversion
+        labels: ['Sep', 'Oct', 'Nov', 'Dic', 'Ene', 'Feb'],
+        datasets: [{
+          label: 'Tasa de conversion (%)',
+          // Porcentajes de conversion — modificar para actualizar la tendencia
+          data: [3.1, 3.3, 3.5, 4.2, 3.6, 3.8],
+          borderColor: '#047857',
+          backgroundColor: convGrad,
+          borderWidth: 2.5,
+          fill: true,              // Rellena el area bajo la linea
+          tension: 0.4,            // Curva suave
+          pointRadius: 5,
+          pointBackgroundColor: '#fff',
+          pointBorderColor: '#047857',
+          pointBorderWidth: 2.5,
+          pointHoverRadius: 7,
+          pointHoverBackgroundColor: '#047857',
+          pointHoverBorderColor: '#fff',
+          pointHoverBorderWidth: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              // Formato porcentaje: "Tasa: 3.8%"
+              label: function(context) {
+                return ' Tasa: ' + context.raw + '%';
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: { font: { size: 11, weight: '500' } }
+          },
+          y: {
+            // Rango de escala ajustado para que la linea no quede pegada arriba/abajo
+            suggestedMin: 2,
+            suggestedMax: 5,
+            border: { display: false },
+            grid: { color: 'rgba(0,0,0,0.04)', drawTicks: false },
+            ticks: {
+              font: { size: 11 },
+              callback: function(v) { return v + '%'; }
+            }
+          }
+        }
+      }
+    });
+
+    // ================================================================
+    // GRAFICO 6 — TICKET PROMEDIO POR CATEGORIA (barras horizontales)
+    // ================================================================
+    // Que muestra: Valor promedio de compra ($) por cada categoria de producto.
+    //   Las barras horizontales facilitan comparar categorias de un vistazo.
+    // Como modificar datos: Cambiar 'labels' (categorias) y 'data' (valores en $).
+    //   Los colores se asignan por barra usando un array en backgroundColor.
+    // Opciones clave:
+    //   - indexAxis: 'y' convierte las barras de verticales a horizontales
+    //   - borderRadius: 6 para esquinas redondeadas
+    //   - Cada barra tiene un color diferente de la paleta del sistema
+    // ================================================================
+    new Chart(document.getElementById('avgTicketChart'), {
+      type: 'bar',
+      data: {
+        // Categorias de productos — eje Y (vertical)
+        labels: ['Electronica', 'Deportes', 'Hogar', 'Ropa', 'Accesorios'],
+        datasets: [{
+          label: 'Ticket promedio ($)',
+          // Valores de ticket promedio por categoria — en dolares
+          data: [785, 245, 182, 134, 67],
+          // Cada barra usa un color diferente de la paleta del sistema
+          backgroundColor: ['#1e40af', '#047857', '#b45309', '#6d28d9', '#0369a1'],
+          hoverBackgroundColor: ['#1e3a8a', '#065f46', '#92400e', '#5b21b6', '#075985'],
+          borderRadius: 6,
+          borderSkipped: false,
+          maxBarThickness: 32
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',            // Barras horizontales (eje de categorias es Y)
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return ' Ticket: ' + formatCurrency(context.raw);
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            border: { display: false },
+            grid: { color: 'rgba(0,0,0,0.04)', drawTicks: false },
+            ticks: {
+              font: { size: 11 },
+              callback: function(v) { return '$' + v; }
+            }
+          },
+          y: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: { font: { size: 11, weight: '500' } }
+          }
+        }
+      }
+    });
+
+    // ================================================================
+    // GRAFICO 7 — RENDIMIENTO MENSUAL (radar multidimensional)
+    // ================================================================
+    // Que muestra: Evaluacion multidimensional del rendimiento del negocio
+    //   en 6 ejes: Ventas, Trafico, Conversion, Satisfaccion, Retencion y NPS.
+    //   Los valores van de 0 a 100 (porcentaje de cumplimiento del objetivo).
+    // Como modificar datos: Cambiar el array 'data' con los valores de cada eje.
+    //   'labels' define los nombres de los 6 ejes del radar.
+    // Opciones clave:
+    //   - suggestedMin/suggestedMax: 0-100 para escala de porcentaje
+    //   - pointRadius: 4 muestra los puntos en cada vertice
+    //   - backgroundColor con transparencia para ver la grilla debajo
+    //   - angleLines y grid controlan las lineas del radar
+    // ================================================================
+    const radarCtx = document.getElementById('monthlyPerfChart').getContext('2d');
+    const radarGrad = createGradient(radarCtx, '109,40,217', 200); // Morado (#6d28d9)
+
+    new Chart(radarCtx, {
+      type: 'radar',
+      data: {
+        // Los 6 ejes del radar — cada uno representa una dimension de rendimiento
+        labels: ['Ventas', 'Trafico', 'Conversion', 'Satisfaccion', 'Retencion', 'NPS'],
+        datasets: [{
+          label: 'Rendimiento (%)',
+          // Valores de 0 a 100 — porcentaje de cumplimiento de cada metrica
+          data: [82, 74, 68, 91, 65, 78],
+          borderColor: '#6d28d9',
+          backgroundColor: 'rgba(109, 40, 217, 0.15)', // Morado con transparencia
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: '#6d28d9',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointHoverRadius: 6,
+          pointHoverBackgroundColor: '#6d28d9',
+          pointHoverBorderColor: '#fff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return ' ' + context.label + ': ' + context.raw + '%';
+              }
+            }
+          }
+        },
+        scales: {
+          r: {
+            // Escala radial — de 0 a 100 representando porcentaje de objetivo
+            suggestedMin: 0,
+            suggestedMax: 100,
+            beginAtZero: true,
+            angleLines: {
+              color: 'rgba(0,0,0,0.06)'   // Lineas desde el centro a cada vertice
+            },
+            grid: {
+              color: 'rgba(0,0,0,0.06)'   // Lineas concentricas del radar
+            },
+            pointLabels: {
+              font: { size: 11, weight: '500' },
+              color: '#64748b'
+            },
+            ticks: {
+              display: false              // Ocultar numeros en las lineas del radar
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

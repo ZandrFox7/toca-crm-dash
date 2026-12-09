@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes — Dashify Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@0.309.0/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="sidebar__title">Dashify</span>
+    </div>
+    <div class="sidebar__divider"></div>
+    <span class="sidebar__section-label">GENERAL</span>
+    <nav class="sidebar__nav">
+      <a href="index.html" class="sidebar__link" data-tooltip="Dashboard" data-page="index"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+      <a href="analiticas.html" class="sidebar__link" data-tooltip="Analiticas" data-page="analiticas"><i data-lucide="bar-chart-3"></i><span>Analiticas</span></a>
+      <a href="reportes.html" class="sidebar__link" data-tooltip="Reportes" data-page="reportes"><i data-lucide="file-text"></i><span>Reportes</span></a>
+      <a href="calendario.html" class="sidebar__link" data-tooltip="Calendario" data-page="calendario"><i data-lucide="calendar"></i><span>Calendario</span></a>
+    </nav>
+    <span class="sidebar__section-label">CATALOGO</span>
+    <nav class="sidebar__nav">
+      <a href="productos.html" class="sidebar__link" data-tooltip="Productos" data-page="productos"><i data-lucide="package"></i><span>Productos</span></a>
+      <a href="inventario.html" class="sidebar__link" data-tooltip="Inventario" data-page="inventario"><i data-lucide="warehouse"></i><span>Inventario</span></a>
+      <a href="categorias.html" class="sidebar__link" data-tooltip="Categorias" data-page="categorias"><i data-lucide="grid-3x3"></i><span>Categorias</span></a>
+      <a href="proveedores.html" class="sidebar__link" data-tooltip="Proveedores" data-page="proveedores"><i data-lucide="truck"></i><span>Proveedores</span></a>
+    </nav>
+    <span class="sidebar__section-label">VENTAS</span>
+    <nav class="sidebar__nav">
+      <a href="pedidos.html" class="sidebar__link" data-tooltip="Pedidos" data-page="pedidos"><i data-lucide="shopping-cart"></i><span>Pedidos</span></a>
+      <a href="clientes.html" class="sidebar__link" data-tooltip="Clientes" data-page="clientes"><i data-lucide="users"></i><span>Clientes</span></a>
+      <a href="descuentos.html" class="sidebar__link" data-tooltip="Descuentos" data-page="descuentos"><i data-lucide="tag"></i><span>Descuentos</span></a>
+      <a href="caja.html" class="sidebar__link" data-tooltip="Caja" data-page="caja"><i data-lucide="wallet"></i><span>Caja</span></a>
+      <a href="comentarios.html" class="sidebar__link" data-tooltip="Comentarios" data-page="comentarios"><i data-lucide="message-square"></i><span>Comentarios</span></a>
+    </nav>
+    <span class="sidebar__section-label">SISTEMA</span>
+    <nav class="sidebar__nav sidebar__nav--secondary">
+      <a href="usuarios.html" class="sidebar__link" data-tooltip="Usuarios" data-page="usuarios"><i data-lucide="user-cog"></i><span>Usuarios</span></a>
+      <a href="notificaciones.html" class="sidebar__link" data-tooltip="Notificaciones" data-page="notificaciones"><i data-lucide="bell-ring"></i><span>Notificaciones</span></a>
+      <a href="configuracion.html" class="sidebar__link" data-tooltip="Configuracion" data-page="configuracion"><i data-lucide="settings"></i><span>Configuracion</span></a>
+      <a href="ayuda.html" class="sidebar__link" data-tooltip="Ayuda" data-page="ayuda"><i data-lucide="help-circle"></i><span>Ayuda</span></a>
+    </nav>
+    <div class="sidebar__footer">
+      <div class="sidebar__user">
+        <div class="sidebar__user-avatar">JP</div>
+        <div class="sidebar__user-info"><span class="sidebar__user-name">Juan Perez</span><span class="sidebar__user-role">Administrador</span></div>
+        <button class="sidebar__logout" title="Cerrar sesion"><i data-lucide="log-out"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="header">
+      <div class="header__left">
+        <button class="header__menu-btn" id="menuBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
+        <div class="header__text">
+          <h1 class="header__title">Reportes</h1>
+          <p class="header__subtitle">Genera y descarga informes de tu tienda</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <div class="header__search"><i data-lucide="search"></i><input type="text" placeholder="Buscar reporte..."></div>
+        <button class="theme-toggle" id="themeToggle" title="Cambiar tema"><i data-lucide="moon"></i></button>
+        <button class="header__icon-btn" title="Notificaciones"><i data-lucide="bell"></i><span class="header__badge">7</span></button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- Metricas de reportes -->
+      <section class="metrics">
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Reportes generados</span>
+            <div class="metric__icon metric__icon--blue"><i data-lucide="file-text"></i></div>
+          </div>
+          <span class="metric__value">156</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +12</span>
+            <span class="metric__period">este mes</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--blue" style="width:72%"></div></div>
+        </div>
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Descargas totales</span>
+            <div class="metric__icon metric__icon--green"><i data-lucide="download"></i></div>
+          </div>
+          <span class="metric__value">1,284</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +8.5%</span>
+            <span class="metric__period">vs mes anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--green" style="width:64%"></div></div>
+        </div>
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Reportes programados</span>
+            <div class="metric__icon metric__icon--orange"><i data-lucide="clock"></i></div>
+          </div>
+          <span class="metric__value">8</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +2</span>
+            <span class="metric__period">activos</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--orange" style="width:40%"></div></div>
+        </div>
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Ultimo reporte</span>
+            <div class="metric__icon metric__icon--purple"><i data-lucide="calendar"></i></div>
+          </div>
+          <span class="metric__value" style="font-size:18px;letter-spacing:0">Hoy</span>
+          <div class="metric__footer">
+            <span class="metric__period">6 Mar 2026 — 09:15 AM</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--purple" style="width:100%"></div></div>
+        </div>
+      </section>
+
+      <!-- Generar nuevo reporte -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">Generar nuevo reporte</h2>
+        </div>
+        <div class="form-grid" style="margin-top:4px">
+          <div class="form-group">
+            <label class="form-label">Tipo de reporte</label>
+            <select class="dropdown" id="reportType">
+              <option value="ventas">Ventas generales</option>
+              <option value="productos">Productos mas vendidos</option>
+              <option value="inventario">Estado de inventario</option>
+              <option value="clientes">Actividad de clientes</option>
+              <option value="financiero">Resumen financiero</option>
+              <option value="devoluciones">Devoluciones y reembolsos</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Periodo</label>
+            <select class="dropdown" id="reportPeriod">
+              <option value="hoy">Hoy</option>
+              <option value="semana">Esta semana</option>
+              <option value="mes" selected>Este mes</option>
+              <option value="trimestre">Este trimestre</option>
+              <option value="anual">Este ano</option>
+              <option value="personalizado">Personalizado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Formato</label>
+            <select class="dropdown" id="reportFormat">
+              <option value="pdf">PDF</option>
+              <option value="excel">Excel (.xlsx)</option>
+              <option value="csv">CSV</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Enviar por correo</label>
+            <input type="email" class="form-input" placeholder="email@ejemplo.com (opcional)">
+          </div>
+        </div>
+        <button class="btn btn--primary" style="margin-top:14px">
+          <i data-lucide="file-plus" style="width:16px;height:16px;margin-right:6px"></i>
+          Generar reporte
+        </button>
+      </div>
+
+      <!-- Reportes recientes -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">Reportes recientes</h2>
+          <div class="card__header-actions">
+            <select class="dropdown" id="filterReportType">
+              <option value="">Todos los tipos</option>
+              <option value="Ventas">Ventas</option>
+              <option value="Inventario">Inventario</option>
+              <option value="Clientes">Clientes</option>
+              <option value="Financiero">Financiero</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="table" id="reportsTable">
+            <thead>
+              <tr>
+                <th>Reporte</th>
+                <th class="hide-mobile">Tipo</th>
+                <th>Periodo</th>
+                <th class="hide-mobile">Formato</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:600">Ventas generales — Marzo 2026</td>
+                <td class="hide-mobile"><span class="badge badge--info">Ventas</span></td>
+                <td>1-6 Mar</td>
+                <td class="hide-mobile">PDF</td>
+                <td>6 Mar 2026</td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Descargar"><i data-lucide="download" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">Estado de inventario</td>
+                <td class="hide-mobile"><span class="badge badge--warning">Inventario</span></td>
+                <td>Febrero 2026</td>
+                <td class="hide-mobile">Excel</td>
+                <td>5 Mar 2026</td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Descargar"><i data-lucide="download" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">Productos mas vendidos Q1</td>
+                <td class="hide-mobile"><span class="badge badge--success">Productos</span></td>
+                <td>Ene-Mar 2026</td>
+                <td class="hide-mobile">PDF</td>
+                <td>4 Mar 2026</td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Descargar"><i data-lucide="download" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">Actividad de clientes</td>
+                <td class="hide-mobile"><span class="badge badge--purple">Clientes</span></td>
+                <td>Febrero 2026</td>
+                <td class="hide-mobile">CSV</td>
+                <td>3 Mar 2026</td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Descargar"><i data-lucide="download" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">Resumen financiero mensual</td>
+                <td class="hide-mobile"><span class="badge badge--gold">Financiero</span></td>
+                <td>Febrero 2026</td>
+                <td class="hide-mobile">PDF</td>
+                <td>1 Mar 2026</td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Descargar"><i data-lucide="download" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">Devoluciones y reembolsos</td>
+                <td class="hide-mobile"><span class="badge badge--danger">Devoluciones</span></td>
+                <td>Febrero 2026</td>
+                <td class="hide-mobile">Excel</td>
+                <td>28 Feb 2026</td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Descargar"><i data-lucide="download" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">Ventas generales — Febrero 2026</td>
+                <td class="hide-mobile"><span class="badge badge--info">Ventas</span></td>
+                <td>Febrero 2026</td>
+                <td class="hide-mobile">PDF</td>
+                <td>28 Feb 2026</td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Descargar"><i data-lucide="download" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">Inventario — Alerta stock bajo</td>
+                <td class="hide-mobile"><span class="badge badge--warning">Inventario</span></td>
+                <td>Febrero 2026</td>
+                <td class="hide-mobile">CSV</td>
+                <td>25 Feb 2026</td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Descargar"><i data-lucide="download" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Reportes programados -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">Reportes programados</h2>
+        </div>
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Reporte</th>
+                <th class="hide-mobile">Frecuencia</th>
+                <th>Proximo envio</th>
+                <th class="hide-mobile">Destinatario</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:600">Ventas semanales</td>
+                <td class="hide-mobile">Cada lunes</td>
+                <td>9 Mar 2026</td>
+                <td class="hide-mobile">juan@dashify.com</td>
+                <td><span class="badge badge--success">Activo</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">Resumen financiero</td>
+                <td class="hide-mobile">Mensual (dia 1)</td>
+                <td>1 Abr 2026</td>
+                <td class="hide-mobile">contabilidad@dashify.com</td>
+                <td><span class="badge badge--success">Activo</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">Alerta stock bajo</td>
+                <td class="hide-mobile">Diario</td>
+                <td>7 Mar 2026</td>
+                <td class="hide-mobile">inventario@dashify.com</td>
+                <td><span class="badge badge--success">Activo</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600">Productos top del mes</td>
+                <td class="hide-mobile">Mensual (dia 1)</td>
+                <td>1 Abr 2026</td>
+                <td class="hide-mobile">marketing@dashify.com</td>
+                <td><span class="badge badge--warning">Pausado</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <footer class="page-footer">&copy; 2026 <a href="#">Dashify Store</a>. Todos los derechos reservados.</footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

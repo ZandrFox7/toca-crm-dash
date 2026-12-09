@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- ============================================================
+       META — Configuracion basica del documento
+       ============================================================ -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario — Dashify Store</title>
+
+  <!-- ============================================================
+       FUENTES — Google Fonts (Inter + Plus Jakarta Sans)
+       ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- ============================================================
+       ESTILOS — Hoja principal del dashboard
+       ============================================================ -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- ============================================================
+       FULLCALENDAR v6 — Calendario interactivo via CDN
+       ============================================================ -->
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+  <!-- Lucide — Iconos SVG ligeros -->
+  <script src="https://unpkg.com/lucide@0.309.0/dist/umd/lucide.js"></script>
+
+  <style>
+    /* ============================================================
+       LAYOUT — 2 columnas: calendario (flex:1) + panel lateral (300px)
+       En pantallas < 900px se apilan verticalmente.
+       ============================================================ */
+    .cal-layout {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    .cal-layout__main {
+      flex: 1;
+      min-width: 0;
+    }
+    .cal-layout__side {
+      width: 300px;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       CALENDARIO — Personalizacion elegante sobre FullCalendar
+       Estilo limpio, formal y facil de leer. Se ajustan: fuentes,
+       bordes, colores, toolbar, celdas, dia actual y eventos.
+       ============================================================ */
+    #calendar {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* --- Variables de FullCalendar: bordes y fondos suaves --- */
+    .fc {
+      --fc-border-color: #e5e7eb;
+      --fc-today-bg-color: rgba(59,130,246,0.035);
+      --fc-neutral-bg-color: transparent;
+      --fc-page-bg-color: transparent;
+    }
+
+    /* --- Quitar borde exterior del grid --- */
+    .fc .fc-scrollgrid {
+      border: none !important;
+    }
+
+    /* --- TOOLBAR: titulo, navegacion y vistas --- */
+    .fc .fc-toolbar {
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    /* Titulo del mes: elegante y legible */
+    .fc .fc-toolbar-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    /* Botones: fondo claro, borde suave, sin sombras pesadas */
+    .fc .fc-button {
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-transform: capitalize;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      color: #374151;
+      border-radius: 8px;
+      padding: 6px 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      transition: all 0.15s ease;
+    }
+    .fc .fc-button:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+      color: #111827;
+    }
+    .fc .fc-button:focus {
+      box-shadow: 0 0 0 2px rgba(59,130,246,0.15);
+    }
+    .fc .fc-button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    /* Boton activo: azul solido, formal */
+    .fc .fc-button-active {
+      background: #3b82f6 !important;
+      border-color: #3b82f6 !important;
+      color: #fff !important;
+      box-shadow: none !important;
+    }
+    .fc .fc-button-active:hover {
+      background: #2563eb !important;
+    }
+
+    /* Grupo de botones (Mes/Semana/Dia/Lista) */
+    .fc .fc-button-group {
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .fc .fc-button-group .fc-button {
+      border-radius: 0;
+      margin: 0;
+    }
+    .fc .fc-button-group .fc-button + .fc-button {
+      margin-left: -1px;
+    }
+    .fc .fc-button-group .fc-button:first-child { border-radius: 8px 0 0 8px; }
+    .fc .fc-button-group .fc-button:last-child { border-radius: 0 8px 8px 0; }
+
+    /* Flechas prev/next */
+    .fc .fc-prev-button,
+    .fc .fc-next-button {
+      padding: 6px 10px;
+    }
+
+    /* --- ENCABEZADOS: dias de la semana (DOM, LUN, MAR...) --- */
+    .fc .fc-col-header-cell {
+      background: #f9fafb;
+      padding: 10px 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-color: #e5e7eb;
+    }
+    .fc .fc-col-header-cell-cushion {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* --- CELDAS del grid --- */
+    .fc .fc-daygrid-day {
+      border-color: #e5e7eb;
+      transition: background 0.1s;
+    }
+    .fc .fc-daygrid-day:hover {
+      background: #f9fafb;
+    }
+    .fc .fc-daygrid-day-frame {
+      padding: 2px;
+    }
+
+    /* Numero del dia */
+    .fc .fc-daygrid-day-number {
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      padding: 6px 8px;
+      text-decoration: none;
+    }
+
+    /* --- DIA ACTUAL: circulo azul limpio --- */
+    .fc .fc-day-today {
+      background: rgba(59,130,246,0.035) !important;
+    }
+    .fc .fc-day-today .fc-daygrid-day-number {
+      background: #3b82f6;
+      color: #fff;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    /* Dias de otro mes */
+    .fc .fc-day-other .fc-daygrid-day-number {
+      color: #d1d5db;
+    }
+
+    /* --- EVENTOS: pastillas limpias y legibles --- */
+    .fc .fc-event {
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none !important;
+      transition: opacity 0.15s;
+    }
+    .fc .fc-event:hover {
+      opacity: 0.85;
+    }
+    /* Eventos dot (punto + texto) */
+    .fc .fc-daygrid-dot-event {
+      padding: 2px 4px;
+    }
+    .fc .fc-daygrid-dot-event .fc-event-title {
+      font-weight: 500;
+    }
+    /* Eventos multi-dia (barras) */
+    .fc .fc-daygrid-block-event .fc-event-main {
+      padding: 3px 8px;
+    }
+
+    /* Link "+2 mas" */
+    .fc .fc-daygrid-more-link {
+      font-size: 11px;
+      font-weight: 600;
+      color: #3b82f6;
+    }
+
+    /* --- VISTA LISTA --- */
+    .fc .fc-list {
+      border: none;
+    }
+    .fc .fc-list-day-cushion {
+      background: #f9fafb;
+      font-weight: 600;
+      font-size: 12px;
+      color: #374151;
+    }
+    .fc .fc-list-event-title a {
+      text-decoration: none;
+      color: #111827;
+      font-weight: 500;
+    }
+    .fc .fc-list-event:hover td {
+      background: #f3f4f6;
+    }
+
+    /* --- VISTA SEMANAL/DIARIA: franjas con altura comoda --- */
+    .fc .fc-timegrid-slot {
+      height: 40px; /* Espacioso y facil de leer */
+    }
+    .fc .fc-timegrid-slot-label-cushion {
+      font-size: 10px;
+      color: #9ca3af;
+      padding: 0 4px;
+    }
+    .fc .fc-timegrid-now-indicator-line {
+      border-color: #ef4444;
+      border-width: 2px;
+    }
+
+    /* --- SELECCION de rango --- */
+    .fc .fc-highlight {
+      background: rgba(59,130,246,0.06);
+    }
+
+    /* --- POPOVER "+X mas" --- */
+    .fc .fc-popover {
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      border: 1px solid #e5e7eb;
+    }
+    .fc .fc-popover-header {
+      background: #f9fafb;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+
+    /* ============================================================
+       DARK MODE — Calendario
+       ============================================================ */
+    [data-theme="dark"] .fc {
+      --fc-border-color: rgba(255,255,255,0.08);
+      --fc-today-bg-color: rgba(59,130,246,0.06);
+    }
+    [data-theme="dark"] .fc .fc-toolbar {
+      border-bottom-color: rgba(255,255,255,0.08);
+    }
+    [data-theme="dark"] .fc .fc-button {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.1);
+      color: #d1d5db;
+      box-shadow: none;
+    }
+    [data-theme="dark"] .fc .fc-button:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.15);
+      color: #f3f4f6;
+    }
+    [data-theme="dark"] .fc .fc-button-active {
+      background: #3b82f6 !important;
+      border-color: #3b82f6 !important;
+      color: #fff !important;
+    }
+    [data-theme="dark"] .fc .fc-col-header-cell {
+      background: rgba(255,255,255,0.03);
+      color: #9ca3af;
+      border-color: rgba(255,255,255,0.08);
+    }
+    [data-theme="dark"] .fc .fc-daygrid-day {
+      border-color: rgba(255,255,255,0.06);
+    }
+    [data-theme="dark"] .fc .fc-daygrid-day:hover {
+      background: rgba(255,255,255,0.02);
+    }
+    [data-theme="dark"] .fc .fc-daygrid-day-number {
+      color: #d1d5db;
+    }
+    [data-theme="dark"] .fc .fc-day-other .fc-daygrid-day-number {
+      color: #4b5563;
+    }
+    [data-theme="dark"] .fc .fc-list-day-cushion {
+      background: rgba(255,255,255,0.03);
+      color: #d1d5db;
+    }
+    [data-theme="dark"] .fc .fc-list-event-title a {
+      color: #e5e7eb;
+    }
+    [data-theme="dark"] .fc .fc-list-event:hover td {
+      background: rgba(255,255,255,0.03);
+    }
+    [data-theme="dark"] .fc .fc-popover {
+      background: #1f2937;
+      border-color: rgba(255,255,255,0.1);
+    }
+    [data-theme="dark"] .fc .fc-popover-header {
+      background: #111827;
+    }
+    [data-theme="dark"] .fc .fc-timegrid-slot-label-cushion {
+      color: #6b7280;
+    }
+    [data-theme="dark"] .fc .fc-daygrid-more-link {
+      color: #60a5fa;
+    }
+
+    /* ============================================================
+       BOTON NUEVO EVENTO — En el header de la pagina.
+       Abre el modal con el formulario de creacion.
+       ============================================================ */
+    .cal-add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--color-primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .cal-add-btn:hover { background: var(--color-primary-dark); }
+    .cal-add-btn svg { width: 16px; height: 16px; }
+
+    /* ============================================================
+       FILTRO — Dropdown custom para filtrar eventos por tipo.
+       Trigger clickeable + lista desplegable con check en seleccion.
+       ============================================================ */
+    .cal-filter {
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .cal-filter__label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    /* Trigger: boton que muestra la opcion seleccionada */
+    .cal-filter__trigger {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--color-border);
+      border-radius: 10px;
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      text-align: left;
+    }
+    .cal-filter__trigger:hover {
+      border-color: #9ca3af;
+    }
+    .cal-filter__trigger--open {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+    /* Icono chevron que rota al abrir */
+    .cal-filter__chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--color-text-light);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .cal-filter__trigger--open .cal-filter__chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Lista desplegable de opciones */
+    .cal-filter__dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      z-index: 50;
+      padding: 4px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.15s, visibility 0.15s, transform 0.15s;
+    }
+    .cal-filter__dropdown--open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* Opcion individual del dropdown */
+    .cal-filter__option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .cal-filter__option:hover {
+      background: var(--color-bg);
+    }
+    /* Opcion seleccionada: texto azul + check */
+    .cal-filter__option--active {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+    .cal-filter__check {
+      width: 16px;
+      height: 16px;
+      color: var(--color-primary);
+      opacity: 0;
+    }
+    .cal-filter__option--active .cal-filter__check {
+      opacity: 1;
+    }
+
+    /* Dark mode para el dropdown custom */
+    [data-theme="dark"] .cal-filter__trigger {
+      background: #161819;
+      border-color: #27272a;
+      color: #f2f2f4;
+    }
+    [data-theme="dark"] .cal-filter__trigger:hover {
+      border-color: #3f3f46;
+    }
+    [data-theme="dark"] .cal-filter__dropdown {
+      background: #1c1e22;
+      border-color: #27272a;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    [data-theme="dark"] .cal-filter__option:hover {
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* ============================================================
+       PANEL LATERAL — Lista de proximos eventos
+       Card con items que muestran barra de color, nombre, meta y hora.
+       Se genera dinamicamente desde JS con los eventos del calendario.
+       ============================================================ */
+    .cal-upcoming {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .cal-upcoming__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .cal-upcoming__title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cal-upcoming__title svg { width: 16px; height: 16px; color: var(--color-text-light); }
+    /* Badge con el total de eventos proximos */
+    .cal-upcoming__count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-text-light);
+      background: var(--color-bg);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* Item individual de evento proximo */
+    .cal-upcoming__item {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--color-border-light);
+      align-items: flex-start;
+    }
+    .cal-upcoming__item:last-child { border-bottom: none; }
+
+    /* Barra vertical de color que identifica el tipo */
+    .cal-upcoming__bar {
+      width: 3px;
+      border-radius: 3px;
+      min-height: 34px;
+      flex-shrink: 0;
+    }
+    /* Contenido: nombre y meta-info */
+    .cal-upcoming__info {
+      flex: 1;
+      min-width: 0;
+    }
+    .cal-upcoming__name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cal-upcoming__meta {
+      font-size: 11px;
+      color: var(--color-text-light);
+    }
+    /* Hora del evento */
+    .cal-upcoming__time {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+      padding-top: 1px;
+    }
+    /* Estado vacio: sin eventos proximos */
+    .cal-upcoming__empty {
+      font-size: 13px;
+      color: var(--color-text-light);
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    /* ============================================================
+       MODAL — Ventana emergente para crear evento o ver detalles
+       ============================================================ */
+    .cal-modal__overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, visibility 0.2s;
+    }
+    .cal-modal__overlay--visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    .cal-modal__content {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      padding: 24px;
+      width: 420px;
+      max-width: 90vw;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+      transform: translateY(8px);
+      opacity: 0;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .cal-modal__overlay--visible .cal-modal__content {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .cal-modal__title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cal-modal__icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .cal-modal__icon svg { width: 16px; height: 16px; }
+    .cal-modal__icon--blue { background: rgba(59,130,246,0.1); color: #3b82f6; }
+    .cal-modal__icon--red { background: rgba(220,38,38,0.1); color: #dc2626; }
+    .cal-modal__icon--green { background: rgba(34,197,94,0.1); color: #16a34a; }
+    .cal-modal__text {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+      margin-bottom: 6px;
+    }
+    .cal-modal__detail {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--color-text-secondary);
+      padding: 5px 0;
+    }
+    .cal-modal__detail svg { width: 14px; height: 14px; color: var(--color-text-light); flex-shrink: 0; }
+    .cal-modal__detail strong { color: var(--color-text); font-weight: 600; }
+    .cal-modal__actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .cal-modal__btn {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .cal-modal__btn--primary { background: var(--color-primary); color: #fff; }
+    .cal-modal__btn--primary:hover { background: var(--color-primary-dark); }
+    .cal-modal__btn--danger { background: transparent; color: #dc2626; border: 1px solid rgba(220,38,38,0.2); }
+    .cal-modal__btn--danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .cal-modal__btn--cancel { background: var(--color-bg); color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+    .cal-modal__btn--cancel:hover { background: var(--color-border-light); color: var(--color-text); }
+
+    /* ============================================================
+       FORMULARIO DENTRO DEL MODAL — Campos para crear evento
+       ============================================================ */
+    .cal-form__group { margin-bottom: 14px; }
+    .cal-form__label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .cal-form__input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+    .cal-form__input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+    .cal-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    /* ============================================================
+       DROPDOWN CUSTOM DEL FORMULARIO — Reemplaza <select> nativo.
+       Trigger + lista desplegable con check, mismo estilo que el filtro.
+       ============================================================ */
+    .cal-form__dropdown {
+      position: relative;
+    }
+    .cal-form__dropdown-trigger {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--color-border);
+      border-radius: 10px;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      text-align: left;
+    }
+    .cal-form__dropdown-trigger:hover {
+      border-color: #9ca3af;
+    }
+    .cal-form__dropdown-trigger--open {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+    .cal-form__dropdown-trigger .cal-filter__chevron {
+      color: var(--color-text-light);
+    }
+    .cal-form__dropdown-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      z-index: 60;
+      padding: 4px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.15s, visibility 0.15s, transform 0.15s;
+    }
+    .cal-form__dropdown-list--open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .cal-form__dropdown-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .cal-form__dropdown-option:hover {
+      background: var(--color-bg);
+    }
+    .cal-form__dropdown-option--active {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+    .cal-form__dropdown-option .cal-filter__check {
+      width: 16px;
+      height: 16px;
+      color: var(--color-primary);
+      opacity: 0;
+    }
+    .cal-form__dropdown-option--active .cal-filter__check {
+      opacity: 1;
+    }
+
+    /* Dark mode para dropdown del formulario */
+    [data-theme="dark"] .cal-form__dropdown-trigger {
+      background: #161819;
+      border-color: #27272a;
+      color: #f2f2f4;
+    }
+    [data-theme="dark"] .cal-form__dropdown-trigger:hover {
+      border-color: #3f3f46;
+    }
+    [data-theme="dark"] .cal-form__dropdown-list {
+      background: #1c1e22;
+      border-color: #27272a;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    [data-theme="dark"] .cal-form__dropdown-option:hover {
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* ============================================================
+       TOAST — Notificacion temporal en esquina inferior derecha
+       ============================================================ */
+    .cal-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transform: translateY(16px);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .cal-toast--visible { transform: translateY(0); opacity: 1; }
+    .cal-toast__icon {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(34,197,94,0.1); color: #16a34a;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .cal-toast__icon svg { width: 13px; height: 13px; }
+
+    /* ============================================================
+       DARK MODE — Modales, toast y panel lateral
+       ============================================================ */
+    [data-theme="dark"] .cal-modal__content { background: #1c1e22; border-color: #27272a; }
+    [data-theme="dark"] .cal-form__input,
+    [data-theme="dark"] .cal-form__select { background: #161819; border-color: #27272a; color: #f2f2f4; }
+    [data-theme="dark"] .cal-toast { background: #1c1e22; border-color: #27272a; color: #f2f2f4; }
+
+    /* ============================================================
+       RESPONSIVE — Adaptacion progresiva para pantallas pequenas
+       ============================================================ */
+
+    /* Tablets y pantallas medianas: layout 1 columna */
+    @media (max-width: 900px) {
+      .cal-layout { flex-direction: column; }
+      .cal-layout__side { width: 100%; }
+    }
+
+    /* Moviles: toolbar, celdas, eventos y fuentes adaptados */
+    @media (max-width: 600px) {
+
+      /* Toolbar: reorganizar en 2 filas para que no se corte */
+      .fc .fc-toolbar {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+      }
+      /* Titulo centrado y mas pequeno */
+      .fc .fc-toolbar-title {
+        font-size: 15px;
+        order: -1;
+        width: 100%;
+        text-align: center;
+      }
+      /* Navegacion (prev, next, hoy) y vistas lado a lado */
+      .fc .fc-toolbar-chunk {
+        display: flex;
+        justify-content: center;
+      }
+      /* Botones mas pequenos en movil */
+      .fc .fc-button {
+        font-size: 11px;
+        padding: 5px 10px;
+      }
+      .fc .fc-prev-button,
+      .fc .fc-next-button {
+        padding: 5px 8px;
+      }
+
+      /* Encabezados de dias mas compactos */
+      .fc .fc-col-header-cell {
+        font-size: 10px;
+        padding: 6px 0;
+        letter-spacing: 0;
+      }
+
+      /* Celdas del mes mas pequenas en movil */
+      .fc .fc-daygrid-day-frame {
+        min-height: 44px;
+        padding: 1px;
+      }
+      .fc .fc-daygrid-day-number {
+        font-size: 11px;
+        padding: 3px 5px;
+      }
+      .fc .fc-day-today .fc-daygrid-day-number {
+        width: 24px;
+        height: 24px;
+        font-size: 11px;
+      }
+
+      /* Eventos mas compactos en movil */
+      .fc .fc-event {
+        font-size: 10px;
+      }
+      .fc .fc-daygrid-block-event .fc-event-main {
+        padding: 2px 4px;
+      }
+      .fc .fc-daygrid-dot-event {
+        padding: 1px 2px;
+      }
+
+      /* Limitar eventos visibles en movil para evitar desborde */
+      .fc .fc-daygrid-more-link {
+        font-size: 10px;
+      }
+
+      /* Timegrid (semana/dia) slots mas compactos en movil */
+      .fc .fc-timegrid-slot {
+        height: 32px;
+      }
+      .fc .fc-timegrid-slot-label-cushion {
+        font-size: 9px;
+      }
+
+      /* Card del calendario con menos padding */
+      .cal-layout__main.card {
+        padding: 12px !important;
+      }
+
+      /* Boton nuevo evento mas compacto */
+      .cal-add-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+      .cal-add-btn svg { width: 14px; height: 14px; }
+
+      /* Modal mas angosto en movil */
+      .cal-modal__content {
+        padding: 18px;
+        width: 95vw;
+      }
+    }
+
+    /* Pantallas muy pequenas (< 400px) */
+    @media (max-width: 400px) {
+      .fc .fc-toolbar-title {
+        font-size: 14px;
+      }
+      .fc .fc-button {
+        font-size: 10px;
+        padding: 4px 7px;
+      }
+      .fc .fc-col-header-cell {
+        font-size: 9px;
+      }
+      .fc .fc-daygrid-day-frame {
+        min-height: 38px;
+      }
+      .fc .fc-daygrid-day-number {
+        font-size: 10px;
+        padding: 2px 4px;
+      }
+      .fc .fc-event {
+        font-size: 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Overlay para el menu movil -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ============================================================
+       SIDEBAR — Menu lateral de navegacion
+       ============================================================ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="sidebar__title">Dashify</span>
+    </div>
+    <div class="sidebar__divider"></div>
+
+    <!-- Seccion: Vista general -->
+    <span class="sidebar__section-label">GENERAL</span>
+    <nav class="sidebar__nav">
+      <a href="index.html" class="sidebar__link" data-tooltip="Dashboard" data-page="index"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+      <a href="analiticas.html" class="sidebar__link" data-tooltip="Analiticas" data-page="analiticas"><i data-lucide="bar-chart-3"></i><span>Analiticas</span></a>
+      <a href="reportes.html" class="sidebar__link" data-tooltip="Reportes" data-page="reportes"><i data-lucide="file-text"></i><span>Reportes</span></a>
+      <a href="calendario.html" class="sidebar__link" data-tooltip="Calendario" data-page="calendario"><i data-lucide="calendar"></i><span>Calendario</span></a>
+    </nav>
+
+    <!-- Seccion: Catalogo de productos -->
+    <span class="sidebar__section-label">CATALOGO</span>
+    <nav class="sidebar__nav">
+      <a href="productos.html" class="sidebar__link" data-tooltip="Productos" data-page="productos"><i data-lucide="package"></i><span>Productos</span></a>
+      <a href="inventario.html" class="sidebar__link" data-tooltip="Inventario" data-page="inventario"><i data-lucide="warehouse"></i><span>Inventario</span></a>
+      <a href="categorias.html" class="sidebar__link" data-tooltip="Categorias" data-page="categorias"><i data-lucide="grid-3x3"></i><span>Categorias</span></a>
+      <a href="proveedores.html" class="sidebar__link" data-tooltip="Proveedores" data-page="proveedores"><i data-lucide="truck"></i><span>Proveedores</span></a>
+    </nav>
+
+    <!-- Seccion: Ventas y clientes -->
+    <span class="sidebar__section-label">VENTAS</span>
+    <nav class="sidebar__nav">
+      <a href="pedidos.html" class="sidebar__link" data-tooltip="Pedidos" data-page="pedidos"><i data-lucide="shopping-cart"></i><span>Pedidos</span></a>
+      <a href="clientes.html" class="sidebar__link" data-tooltip="Clientes" data-page="clientes"><i data-lucide="users"></i><span>Clientes</span></a>
+      <a href="descuentos.html" class="sidebar__link" data-tooltip="Descuentos" data-page="descuentos"><i data-lucide="tag"></i><span>Descuentos</span></a>
+      <a href="caja.html" class="sidebar__link" data-tooltip="Caja" data-page="caja"><i data-lucide="wallet"></i><span>Caja</span></a>
+      <a href="comentarios.html" class="sidebar__link" data-tooltip="Comentarios" data-page="comentarios"><i data-lucide="message-square"></i><span>Comentarios</span></a>
+    </nav>
+
+    <!-- Seccion: Sistema -->
+    <span class="sidebar__section-label">SISTEMA</span>
+    <nav class="sidebar__nav sidebar__nav--secondary">
+      <a href="usuarios.html" class="sidebar__link" data-tooltip="Usuarios" data-page="usuarios"><i data-lucide="user-cog"></i><span>Usuarios</span></a>
+      <a href="notificaciones.html" class="sidebar__link" data-tooltip="Notificaciones" data-page="notificaciones"><i data-lucide="bell-ring"></i><span>Notificaciones</span></a>
+      <a href="configuracion.html" class="sidebar__link" data-tooltip="Configuracion" data-page="configuracion"><i data-lucide="settings"></i><span>Configuracion</span></a>
+      <a href="ayuda.html" class="sidebar__link" data-tooltip="Ayuda" data-page="ayuda"><i data-lucide="help-circle"></i><span>Ayuda</span></a>
+    </nav>
+
+    <!-- Perfil del usuario administrador -->
+    <div class="sidebar__footer">
+      <div class="sidebar__user">
+        <div class="sidebar__user-avatar">JP</div>
+        <div class="sidebar__user-info"><span class="sidebar__user-name">Juan Perez</span><span class="sidebar__user-role">Administrador</span></div>
+        <button class="sidebar__logout" title="Cerrar sesion"><i data-lucide="log-out"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       CONTENIDO PRINCIPAL — Calendario + panel lateral
+       ============================================================ -->
+  <main class="main" id="main">
+
+    <!-- ============================================================
+         HEADER — Titulo y boton de nuevo evento
+         ============================================================ -->
+    <header class="header">
+      <div class="header__left">
+        <button class="header__menu-btn" id="menuBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
+        <div class="header__text">
+          <h1 class="header__title">Calendario</h1>
+          <p class="header__subtitle">Gestiona tus eventos y fechas importantes</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <!-- Boton: abre el modal con formulario de creacion -->
+        <button class="cal-add-btn" id="openNewEvent"><i data-lucide="plus"></i> Nuevo evento</button>
+        <button class="theme-toggle" id="themeToggle" title="Cambiar tema"><i data-lucide="moon"></i></button>
+        <button class="header__icon-btn" title="Notificaciones"><i data-lucide="bell"></i><span class="header__badge">7</span></button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ============================================================
+           LAYOUT 2 COLUMNAS — Calendario + Proximos eventos
+           ============================================================ -->
+      <div class="cal-layout">
+
+        <!-- Columna izquierda: FullCalendar con estilos nativos -->
+        <div class="cal-layout__main card" style="padding: 20px;">
+          <div id="calendar"></div>
+        </div>
+
+        <!-- Columna derecha: filtro + lista de proximos eventos -->
+        <div class="cal-layout__side">
+
+          <!-- Dropdown custom para filtrar eventos por tipo -->
+          <div class="cal-filter" id="calFilterWrap">
+            <label class="cal-filter__label">Filtrar por tipo</label>
+            <!-- Trigger: muestra la opcion seleccionada -->
+            <button class="cal-filter__trigger" id="filterTrigger" type="button">
+              <span id="filterText">Todos los eventos</span>
+              <svg class="cal-filter__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <!-- Lista desplegable con opciones -->
+            <div class="cal-filter__dropdown" id="filterDropdown">
+              <div class="cal-filter__option cal-filter__option--active" data-value="all">
+                <span>Todos los eventos</span>
+                <svg class="cal-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="cal-filter__option" data-value="Reunion">
+                <span>Reuniones</span>
+                <svg class="cal-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="cal-filter__option" data-value="Logistica">
+                <span>Logistica</span>
+                <svg class="cal-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="cal-filter__option" data-value="Promocion">
+                <span>Promociones</span>
+                <svg class="cal-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="cal-filter__option" data-value="Revision">
+                <span>Revisiones</span>
+                <svg class="cal-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="cal-filter__option" data-value="Fecha limite">
+                <span>Fechas limite</span>
+                <svg class="cal-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="cal-upcoming">
+            <div class="cal-upcoming__header">
+              <h3 class="cal-upcoming__title"><i data-lucide="clock"></i> Proximos eventos</h3>
+              <span class="cal-upcoming__count" id="upcomingCount">0</span>
+            </div>
+            <!-- Lista de eventos: se llena dinamicamente desde JS -->
+            <div id="upcomingList">
+              <p class="cal-upcoming__empty">Sin eventos proximos</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ============================================================
+         FOOTER — Pie de pagina
+         ============================================================ -->
+    <footer class="page-footer">&copy; 2026 <a href="#">Dashify Store</a>. Todos los derechos reservados.</footer>
+  </main>
+
+  <!-- ============================================================
+       MODAL — Ventana emergente reutilizable
+       ============================================================ -->
+  <div class="cal-modal__overlay" id="calModal">
+    <div class="cal-modal__content" id="calModalContent"></div>
+  </div>
+
+  <!-- ============================================================
+       SCRIPTS — Sidebar, tema, tooltips del dashboard
+       ============================================================ -->
+  <script src="app.js"></script>
+
+  <!-- ============================================================
+       SCRIPT PRINCIPAL — FullCalendar + Modal + Panel lateral
+       ============================================================ -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+      // ============================================================
+      // UTILIDADES — Modal y Toast
+      // ============================================================
+
+      var modalOverlay = document.getElementById('calModal');
+      var modalContent = document.getElementById('calModalContent');
+
+      /** showModal(html) — Inyecta HTML y muestra el modal, inicializa dropdowns */
+      function showModal(html) {
+        modalContent.innerHTML = html;
+        modalOverlay.classList.add('cal-modal__overlay--visible');
+        if (window.lucide) lucide.createIcons();
+        initModalDropdown(); // Activar dropdown custom si existe
+      }
+
+      /** hideModal() — Oculta el modal */
+      window.hideModal = function () {
+        modalOverlay.classList.remove('cal-modal__overlay--visible');
+      };
+
+      // Click en backdrop deshabilitado — modal solo se cierra con botón X o Cancelar
+
+      /** showToast(message) — Notificacion temporal (3s) */
+      function showToast(message) {
+        var prev = document.querySelector('.cal-toast');
+        if (prev) prev.remove();
+        var toast = document.createElement('div');
+        toast.className = 'cal-toast';
+        toast.innerHTML = '<span class="cal-toast__icon"><i data-lucide="check"></i></span><span>' + message + '</span>';
+        document.body.appendChild(toast);
+        if (window.lucide) lucide.createIcons();
+        requestAnimationFrame(function () { toast.classList.add('cal-toast--visible'); });
+        setTimeout(function () {
+          toast.classList.remove('cal-toast--visible');
+          setTimeout(function () { toast.remove(); }, 300);
+        }, 3000);
+      }
+
+      // ============================================================
+      // DROPDOWN CUSTOM DEL MODAL — Inicializa trigger + opciones
+      // Se llama cada vez que se muestra el modal con formulario.
+      // Guarda valor y texto seleccionado en variables accesibles.
+      // ============================================================
+      var modalTypeValue = '#3b82f6';  // Color del tipo seleccionado
+      var modalTypeLabel = 'Reunion';  // Texto del tipo seleccionado
+
+      function initModalDropdown() {
+        var wrap = document.getElementById('modalTypeWrap');
+        if (!wrap) return; // Solo en el modal de creacion
+
+        var trigger = document.getElementById('modalTypeTrigger');
+        var list = document.getElementById('modalTypeList');
+        var textEl = document.getElementById('modalTypeText');
+        var opts = list.querySelectorAll('.cal-form__dropdown-option');
+
+        // Resetear valores por defecto
+        modalTypeValue = '#3b82f6';
+        modalTypeLabel = 'Reunion';
+
+        // Toggle abrir/cerrar
+        trigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var isOpen = list.classList.contains('cal-form__dropdown-list--open');
+          if (isOpen) {
+            list.classList.remove('cal-form__dropdown-list--open');
+            trigger.classList.remove('cal-form__dropdown-trigger--open');
+          } else {
+            list.classList.add('cal-form__dropdown-list--open');
+            trigger.classList.add('cal-form__dropdown-trigger--open');
+          }
+        });
+
+        // Click en opcion
+        opts.forEach(function (opt) {
+          opt.addEventListener('click', function (e) {
+            e.stopPropagation();
+            modalTypeValue = opt.getAttribute('data-value');
+            modalTypeLabel = opt.getAttribute('data-label');
+            textEl.textContent = modalTypeLabel;
+
+            opts.forEach(function (o) { o.classList.remove('cal-form__dropdown-option--active'); });
+            opt.classList.add('cal-form__dropdown-option--active');
+
+            list.classList.remove('cal-form__dropdown-list--open');
+            trigger.classList.remove('cal-form__dropdown-trigger--open');
+          });
+        });
+
+        // Cerrar al click fuera (dentro del modal)
+        modalContent.addEventListener('click', function (e) {
+          if (!e.target.closest('#modalTypeWrap')) {
+            list.classList.remove('cal-form__dropdown-list--open');
+            trigger.classList.remove('cal-form__dropdown-trigger--open');
+          }
+        });
+      }
+
+      // ============================================================
+      // FORMULARIO — HTML del modal para crear evento
+      // ============================================================
+
+      /** getFormHTML(date) — Retorna HTML del form con fecha pre-rellenada */
+      function getFormHTML(dateValue) {
+        return (
+          '<div class="cal-modal__title">' +
+            '<span class="cal-modal__icon cal-modal__icon--blue"><i data-lucide="calendar-plus"></i></span>' +
+            'Nuevo evento' +
+          '</div>' +
+          '<div class="cal-form__group">' +
+            '<label class="cal-form__label">Titulo</label>' +
+            '<input type="text" class="cal-form__input" id="modalTitle" placeholder="Ej: Reunion de equipo">' +
+          '</div>' +
+          '<div class="cal-form__row">' +
+            '<div class="cal-form__group">' +
+              '<label class="cal-form__label">Fecha</label>' +
+              '<input type="date" class="cal-form__input" id="modalDate" value="' + dateValue + '">' +
+            '</div>' +
+            '<div class="cal-form__group">' +
+              '<label class="cal-form__label">Hora</label>' +
+              '<input type="time" class="cal-form__input" id="modalTime" value="10:00">' +
+            '</div>' +
+          '</div>' +
+          '<div class="cal-form__group">' +
+            '<label class="cal-form__label">Tipo</label>' +
+            '<div class="cal-form__dropdown" id="modalTypeWrap">' +
+              '<button class="cal-form__dropdown-trigger" id="modalTypeTrigger" type="button">' +
+                '<span id="modalTypeText">Reunion</span>' +
+                '<svg class="cal-filter__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+              '</button>' +
+              '<div class="cal-form__dropdown-list" id="modalTypeList">' +
+                '<div class="cal-form__dropdown-option cal-form__dropdown-option--active" data-value="#3b82f6" data-label="Reunion"><span>Reunion</span><svg class="cal-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>' +
+                '<div class="cal-form__dropdown-option" data-value="#22c55e" data-label="Envio / Logistica"><span>Envio / Logistica</span><svg class="cal-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>' +
+                '<div class="cal-form__dropdown-option" data-value="#f59e0b" data-label="Promocion"><span>Promocion</span><svg class="cal-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>' +
+                '<div class="cal-form__dropdown-option" data-value="#a78bfa" data-label="Revision / Auditoria"><span>Revision / Auditoria</span><svg class="cal-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>' +
+                '<div class="cal-form__dropdown-option" data-value="#fb7185" data-label="Fecha limite"><span>Fecha limite</span><svg class="cal-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cal-form__group">' +
+            '<label class="cal-form__label">Descripcion</label>' +
+            '<textarea class="cal-form__input" id="modalDesc" rows="3" placeholder="Detalles opcionales..." style="resize:vertical;"></textarea>' +
+          '</div>' +
+          '<div class="cal-modal__actions">' +
+            '<button class="cal-modal__btn cal-modal__btn--cancel" onclick="hideModal()">Cancelar</button>' +
+            '<button class="cal-modal__btn cal-modal__btn--primary" id="modalSave"><i data-lucide="plus"></i> Crear evento</button>' +
+          '</div>'
+        );
+      }
+
+      // ============================================================
+      // EVENTOS INICIALES — Datos de ejemplo para Marzo 2026
+      // ============================================================
+      var initialEvents = [
+        {
+          title: 'Reunion de equipo',
+          start: '2026-03-02T09:00:00',
+          end: '2026-03-02T10:30:00',
+          backgroundColor: 'rgba(59,130,246,0.15)',
+          borderColor: 'transparent',
+          textColor: '#2563eb',
+          extendedProps: { type: 'Reunion', description: 'Sincronizacion semanal del equipo', color: '#3b82f6' }
+        },
+        {
+          title: 'Envio mayorista',
+          start: '2026-03-04',
+          backgroundColor: 'rgba(34,197,94,0.15)',
+          borderColor: 'transparent',
+          textColor: '#16a34a',
+          extendedProps: { type: 'Logistica', description: 'Envio de 500 unidades a distribuidor', color: '#22c55e' }
+        },
+        {
+          title: 'Revision KPIs',
+          start: '2026-03-06T10:00:00',
+          end: '2026-03-06T11:30:00',
+          backgroundColor: 'rgba(139,92,246,0.15)',
+          borderColor: 'transparent',
+          textColor: '#7c3aed',
+          extendedProps: { type: 'Revision', description: 'Revision de metricas del Q1', color: '#a78bfa' }
+        },
+        {
+          title: 'Promo Flash Sale',
+          start: '2026-03-10',
+          end: '2026-03-12',
+          backgroundColor: '#f59e0b',
+          borderColor: '#f59e0b',
+          textColor: '#fff',
+          display: 'block',
+          extendedProps: { type: 'Promocion', description: 'Descuento 40% en electronica', color: '#f59e0b' }
+        },
+        {
+          title: 'Capacitacion',
+          start: '2026-03-12T14:00:00',
+          end: '2026-03-12T16:00:00',
+          backgroundColor: 'rgba(59,130,246,0.15)',
+          borderColor: 'transparent',
+          textColor: '#2563eb',
+          extendedProps: { type: 'Reunion', description: 'Capacitacion sobre nuevo CRM', color: '#3b82f6' }
+        },
+        {
+          title: 'Cierre trimestre',
+          start: '2026-03-15',
+          backgroundColor: 'rgba(244,63,94,0.15)',
+          borderColor: 'transparent',
+          textColor: '#e11d48',
+          extendedProps: { type: 'Fecha limite', description: 'Cierre contable del primer trimestre', color: '#fb7185' }
+        },
+        {
+          title: 'Lanzamiento producto',
+          start: '2026-03-18',
+          end: '2026-03-20',
+          backgroundColor: '#22c55e',
+          borderColor: '#22c55e',
+          textColor: '#fff',
+          display: 'block',
+          extendedProps: { type: 'Logistica', description: 'Lanzamiento de nueva linea de accesorios', color: '#22c55e' }
+        },
+        {
+          title: 'Reunion ventas',
+          start: '2026-03-20T16:00:00',
+          end: '2026-03-20T17:30:00',
+          backgroundColor: 'rgba(59,130,246,0.15)',
+          borderColor: 'transparent',
+          textColor: '#2563eb',
+          extendedProps: { type: 'Reunion', description: 'Revision de metas de ventas mensuales', color: '#3b82f6' }
+        },
+        {
+          title: 'Auditoria interna',
+          start: '2026-03-24',
+          end: '2026-03-25',
+          backgroundColor: '#a78bfa',
+          borderColor: '#a78bfa',
+          textColor: '#fff',
+          display: 'block',
+          extendedProps: { type: 'Revision', description: 'Auditoria de inventario y procesos', color: '#a78bfa' }
+        },
+        {
+          title: 'Revision inventario',
+          start: '2026-03-27',
+          backgroundColor: 'rgba(245,158,11,0.15)',
+          borderColor: 'transparent',
+          textColor: '#d97706',
+          extendedProps: { type: 'Revision', description: 'Conteo fisico de productos en bodega', color: '#f59e0b' }
+        },
+        {
+          title: 'Cierre de mes',
+          start: '2026-03-31',
+          backgroundColor: 'rgba(244,63,94,0.15)',
+          borderColor: 'transparent',
+          textColor: '#e11d48',
+          extendedProps: { type: 'Fecha limite', description: 'Cierre de operaciones del mes', color: '#fb7185' }
+        }
+      ];
+
+      // ============================================================
+      // PANEL LATERAL — Genera la lista de proximos eventos
+      // Filtra eventos desde hoy en adelante, los ordena por fecha
+      // y renderiza hasta 8 items en el panel derecho.
+      // Se actualiza cada vez que se agrega/elimina/mueve un evento.
+      // ============================================================
+
+      var upcomingList = document.getElementById('upcomingList');
+      var upcomingCount = document.getElementById('upcomingCount');
+
+      /**
+       * renderUpcoming() — Lee los eventos del calendario,
+       * filtra los que son >= hoy, ordena por fecha y renderiza la lista.
+       */
+      function renderUpcoming() {
+        // Fecha de referencia: hoy (demo: 6 de marzo 2026)
+        var today = new Date('2026-03-06T00:00:00');
+        var events = calendar.getEvents();
+
+        // Obtener filtro activo del dropdown custom
+        var activeFilter = (typeof currentFilterValue !== 'undefined') ? currentFilterValue : 'all';
+
+        // Filtrar eventos desde hoy en adelante y por tipo seleccionado
+        var upcoming = events.filter(function (evt) {
+          var matchDate = evt.start >= today;
+          var matchType = activeFilter === 'all' || (evt.extendedProps.type || '') === activeFilter;
+          return matchDate && matchType;
+        });
+
+        // Ordenar por fecha de inicio (mas cercanos primero)
+        upcoming.sort(function (a, b) {
+          return a.start - b.start;
+        });
+
+        // Limitar a 8 eventos
+        upcoming = upcoming.slice(0, 8);
+
+        // Actualizar contador
+        upcomingCount.textContent = upcoming.length;
+
+        // Si no hay eventos, mostrar mensaje vacio
+        if (upcoming.length === 0) {
+          upcomingList.innerHTML = '<p class="cal-upcoming__empty">Sin eventos proximos</p>';
+          return;
+        }
+
+        // Renderizar cada evento como un item
+        var html = '';
+        upcoming.forEach(function (evt) {
+          var props = evt.extendedProps;
+          // Color de la barra lateral: usar el color guardado en extendedProps
+          var barColor = props.color || evt.backgroundColor || '#3b82f6';
+
+          // Formatear fecha: "6 mar" o "10 - 12 mar"
+          var dateStr = evt.start.toLocaleDateString('es', { day: 'numeric', month: 'short' });
+
+          // Formatear hora: "10:00" o "Todo el dia"
+          var timeStr = evt.allDay
+            ? 'Todo el dia'
+            : evt.start.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+
+          html +=
+            '<div class="cal-upcoming__item">' +
+              '<div class="cal-upcoming__bar" style="background:' + barColor + '"></div>' +
+              '<div class="cal-upcoming__info">' +
+                '<div class="cal-upcoming__name">' + evt.title + '</div>' +
+                '<div class="cal-upcoming__meta">' + dateStr + ' · ' + (props.type || 'Evento') + '</div>' +
+              '</div>' +
+              '<span class="cal-upcoming__time">' + timeStr + '</span>' +
+            '</div>';
+        });
+
+        upcomingList.innerHTML = html;
+      }
+
+      // ============================================================
+      // INICIALIZACION — FullCalendar con estilos nativos
+      // ============================================================
+      var calendarEl = document.getElementById('calendar');
+      var calendar = new FullCalendar.Calendar(calendarEl, {
+
+        initialView: 'dayGridMonth',
+        initialDate: '2026-03-06',
+        locale: 'es',
+
+        headerToolbar: {
+          left: 'prev,next today',
+          center: 'title',
+          right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+        },
+
+        buttonText: {
+          today: 'Hoy',
+          month: 'Mes',
+          week: 'Semana',
+          day: 'Dia',
+          list: 'Lista'
+        },
+
+        events: initialEvents,
+
+        editable: true,
+        selectable: true,
+        selectMirror: true,
+        dayMaxEvents: 3,
+        navLinks: true,
+        nowIndicator: true,
+        contentHeight: 520, /* Altura equilibrada — todo visible incluyendo footer */
+
+        /* Vistas semana/dia: horario laboral compacto (8am - 6pm)
+           para evitar espacio vacio innecesario */
+        slotMinTime: '08:00:00',
+        slotMaxTime: '18:00:00',
+        /* Intervalos de 1 hora para menos filas */
+        slotDuration: '01:00:00',
+        slotLabelInterval: '01:00:00',
+
+        // --- SELECT: abrir modal de creacion al seleccionar rango ---
+        select: function (info) {
+          var dateStr = info.startStr.split('T')[0];
+          showModal(getFormHTML(dateStr));
+          var selStart = info.start;
+          var selEnd = info.end;
+          var selAllDay = info.allDay;
+          setTimeout(function () {
+            var inp = document.getElementById('modalTitle');
+            if (inp) inp.focus();
+          }, 100);
+          document.getElementById('modalSave').addEventListener('click', function () {
+            handleFormSave(selStart, selEnd, selAllDay);
+          });
+          calendar.unselect();
+        },
+
+        // --- EVENT CLICK: ver detalles + eliminar ---
+        eventClick: function (info) {
+          var evt = info.event;
+          var props = evt.extendedProps;
+          var startStr = evt.start.toLocaleString('es', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          var endStr = evt.end ? evt.end.toLocaleString('es', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+
+          var html =
+            '<div class="cal-modal__title">' +
+              '<span class="cal-modal__icon cal-modal__icon--blue"><i data-lucide="calendar-check"></i></span>' +
+              evt.title +
+            '</div>';
+          if (props.type) html += '<div class="cal-modal__detail"><i data-lucide="tag"></i><span>Tipo: <strong>' + props.type + '</strong></span></div>';
+          if (props.description) html += '<div class="cal-modal__detail"><i data-lucide="align-left"></i><span>' + props.description + '</span></div>';
+          html += '<div class="cal-modal__detail"><i data-lucide="clock"></i><span>Inicio: <strong>' + startStr + '</strong></span></div>';
+          if (endStr) html += '<div class="cal-modal__detail"><i data-lucide="clock"></i><span>Fin: <strong>' + endStr + '</strong></span></div>';
+          html += '<div class="cal-modal__actions">' +
+            '<button class="cal-modal__btn cal-modal__btn--cancel" onclick="hideModal()">Cerrar</button>' +
+            '<button class="cal-modal__btn cal-modal__btn--danger" id="deleteEvent"><i data-lucide="trash-2"></i> Eliminar</button>' +
+          '</div>';
+
+          showModal(html);
+          document.getElementById('deleteEvent').addEventListener('click', function () {
+            evt.remove();
+            hideModal();
+            showToast('Evento eliminado');
+            renderUpcoming(); // Actualizar lista lateral
+          });
+        },
+
+        // --- EVENT DROP: confirmar movimiento ---
+        eventDrop: function (info) {
+          var newDate = info.event.start.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+          showModal(
+            '<div class="cal-modal__title"><span class="cal-modal__icon cal-modal__icon--blue"><i data-lucide="move"></i></span>Mover evento</div>' +
+            '<p class="cal-modal__text">Mover <strong>"' + info.event.title + '"</strong> al <strong>' + newDate + '</strong>?</p>' +
+            '<div class="cal-modal__actions">' +
+              '<button class="cal-modal__btn cal-modal__btn--cancel" id="revertDrop">Cancelar</button>' +
+              '<button class="cal-modal__btn cal-modal__btn--primary" id="confirmDrop">Confirmar</button>' +
+            '</div>'
+          );
+          document.getElementById('confirmDrop').addEventListener('click', function () {
+            hideModal();
+            showToast('Evento movido al ' + newDate);
+            renderUpcoming();
+          });
+          document.getElementById('revertDrop').addEventListener('click', function () {
+            info.revert();
+            hideModal();
+          });
+        },
+
+        // --- EVENT RESIZE: confirmar cambio de duracion ---
+        eventResize: function (info) {
+          showModal(
+            '<div class="cal-modal__title"><span class="cal-modal__icon cal-modal__icon--blue"><i data-lucide="maximize-2"></i></span>Cambiar duracion</div>' +
+            '<p class="cal-modal__text">Cambiar duracion de <strong>"' + info.event.title + '"</strong>?</p>' +
+            '<div class="cal-modal__actions">' +
+              '<button class="cal-modal__btn cal-modal__btn--cancel" id="revertResize">Cancelar</button>' +
+              '<button class="cal-modal__btn cal-modal__btn--primary" id="confirmResize">Confirmar</button>' +
+            '</div>'
+          );
+          document.getElementById('confirmResize').addEventListener('click', function () {
+            hideModal();
+            showToast('Duracion actualizada');
+            renderUpcoming();
+          });
+          document.getElementById('revertResize').addEventListener('click', function () {
+            info.revert();
+            hideModal();
+          });
+        }
+      });
+
+      // Renderizar calendario y lista lateral
+      calendar.render();
+      renderUpcoming();
+
+      // ============================================================
+      // FILTRO CUSTOM — Dropdown con trigger, lista y check
+      // Filtra eventos en el calendario y panel lateral por tipo.
+      // ============================================================
+      var filterTrigger = document.getElementById('filterTrigger');
+      var filterDropdown = document.getElementById('filterDropdown');
+      var filterText = document.getElementById('filterText');
+      var filterOptions = filterDropdown.querySelectorAll('.cal-filter__option');
+      var currentFilterValue = 'all'; // Valor actual del filtro
+
+      // Toggle: abrir/cerrar dropdown al click en trigger
+      filterTrigger.addEventListener('click', function () {
+        var isOpen = filterDropdown.classList.contains('cal-filter__dropdown--open');
+        if (isOpen) {
+          closeFilterDropdown();
+        } else {
+          filterDropdown.classList.add('cal-filter__dropdown--open');
+          filterTrigger.classList.add('cal-filter__trigger--open');
+        }
+      });
+
+      // Cerrar al hacer click fuera del dropdown
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('#calFilterWrap')) {
+          closeFilterDropdown();
+        }
+      });
+
+      function closeFilterDropdown() {
+        filterDropdown.classList.remove('cal-filter__dropdown--open');
+        filterTrigger.classList.remove('cal-filter__trigger--open');
+      }
+
+      // Click en una opcion: seleccionar, actualizar check y filtrar
+      filterOptions.forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          var value = opt.getAttribute('data-value');
+          currentFilterValue = value;
+
+          // Actualizar texto del trigger
+          filterText.textContent = opt.querySelector('span').textContent;
+
+          // Actualizar clase activa y check en todas las opciones
+          filterOptions.forEach(function (o) { o.classList.remove('cal-filter__option--active'); });
+          opt.classList.add('cal-filter__option--active');
+
+          closeFilterDropdown();
+
+          // Mostrar/ocultar eventos en el calendario segun el tipo
+          calendar.getEvents().forEach(function (evt) {
+            var type = evt.extendedProps.type || '';
+            if (value === 'all' || type === value) {
+              evt.setProp('display', 'auto');
+            } else {
+              evt.setProp('display', 'none');
+            }
+          });
+
+          // Actualizar lista de proximos eventos
+          renderUpcoming();
+        });
+      });
+
+      // ============================================================
+      // BOTON "NUEVO EVENTO" — Abre modal con formulario
+      // ============================================================
+      document.getElementById('openNewEvent').addEventListener('click', function () {
+        showModal(getFormHTML('2026-03-06'));
+        setTimeout(function () {
+          var inp = document.getElementById('modalTitle');
+          if (inp) inp.focus();
+        }, 100);
+        document.getElementById('modalSave').addEventListener('click', function () {
+          handleFormSave(null, null, true);
+        });
+      });
+
+      // ============================================================
+      // HANDLER — Procesa formulario y crea evento en el calendario
+      // ============================================================
+      function handleFormSave(selStart, selEnd, allDay) {
+        var title = document.getElementById('modalTitle').value.trim();
+        var date = document.getElementById('modalDate').value;
+        var time = document.getElementById('modalTime').value;
+        var color = modalTypeValue;     // Valor del dropdown custom (color)
+        var typeText = modalTypeLabel;   // Texto del dropdown custom (tipo)
+        var desc = document.getElementById('modalDesc').value.trim();
+
+        if (!title) {
+          var inp = document.getElementById('modalTitle');
+          inp.style.borderColor = '#ef4444';
+          inp.focus();
+          setTimeout(function () { inp.style.borderColor = ''; }, 2000);
+          return;
+        }
+
+        var startDate = selStart || (date + (time ? 'T' + time + ':00' : ''));
+
+        calendar.addEvent({
+          title: title,
+          start: startDate,
+          end: selEnd || null,
+          allDay: selStart ? allDay : !time,
+          color: color,
+          extendedProps: { type: typeText, description: desc, color: color }
+        });
+
+        if (!selStart && date) calendar.gotoDate(date);
+
+        hideModal();
+        showToast('Evento "' + title + '" creado');
+        renderUpcoming(); // Actualizar lista lateral
+      }
+
+    });
+  </script>
+</body>
+</html>

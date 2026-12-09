@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- ============================================================
+       META — Configuracion basica del documento
+       ============================================================ -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedidos — Dashify Store</title>
+
+  <!-- ============================================================
+       FUENTES — Google Fonts (Inter + Plus Jakarta Sans)
+       ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- ============================================================
+       ESTILOS — Hoja principal + DataTables
+       ============================================================ -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
+
+  <!-- ============================================================
+       SCRIPTS — Lucide para iconos SVG
+       ============================================================ -->
+  <script src="https://unpkg.com/lucide@0.309.0/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+  <!-- Overlay para el menu movil -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ============================================================
+       SIDEBAR — Menu lateral de navegacion del e-commerce
+       Secciones: Catalogo, Ventas, Marketing, Sistema
+       ============================================================ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="sidebar__title">Dashify</span>
+    </div>
+    <div class="sidebar__divider"></div>
+
+    <!-- Seccion: Vista general -->
+    <span class="sidebar__section-label">GENERAL</span>
+    <nav class="sidebar__nav">
+      <a href="index.html" class="sidebar__link" data-tooltip="Dashboard" data-page="index"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+      <a href="analiticas.html" class="sidebar__link" data-tooltip="Analiticas" data-page="analiticas"><i data-lucide="bar-chart-3"></i><span>Analiticas</span></a>
+      <a href="reportes.html" class="sidebar__link" data-tooltip="Reportes" data-page="reportes"><i data-lucide="file-text"></i><span>Reportes</span></a>
+      <a href="calendario.html" class="sidebar__link" data-tooltip="Calendario" data-page="calendario"><i data-lucide="calendar"></i><span>Calendario</span></a>
+    </nav>
+
+    <!-- Seccion: Catalogo de productos -->
+    <span class="sidebar__section-label">CATALOGO</span>
+    <nav class="sidebar__nav">
+      <a href="productos.html" class="sidebar__link" data-tooltip="Productos" data-page="productos"><i data-lucide="package"></i><span>Productos</span></a>
+      <a href="inventario.html" class="sidebar__link" data-tooltip="Inventario" data-page="inventario"><i data-lucide="warehouse"></i><span>Inventario</span></a>
+      <a href="categorias.html" class="sidebar__link" data-tooltip="Categorias" data-page="categorias"><i data-lucide="grid-3x3"></i><span>Categorias</span></a>
+      <a href="proveedores.html" class="sidebar__link" data-tooltip="Proveedores" data-page="proveedores"><i data-lucide="truck"></i><span>Proveedores</span></a>
+    </nav>
+
+    <!-- Seccion: Ventas y clientes -->
+    <span class="sidebar__section-label">VENTAS</span>
+    <nav class="sidebar__nav">
+      <a href="pedidos.html" class="sidebar__link" data-tooltip="Pedidos" data-page="pedidos"><i data-lucide="shopping-cart"></i><span>Pedidos</span></a>
+      <a href="clientes.html" class="sidebar__link" data-tooltip="Clientes" data-page="clientes"><i data-lucide="users"></i><span>Clientes</span></a>
+      <a href="descuentos.html" class="sidebar__link" data-tooltip="Descuentos" data-page="descuentos"><i data-lucide="tag"></i><span>Descuentos</span></a>
+      <a href="caja.html" class="sidebar__link" data-tooltip="Caja" data-page="caja"><i data-lucide="wallet"></i><span>Caja</span></a>
+      <a href="comentarios.html" class="sidebar__link" data-tooltip="Comentarios" data-page="comentarios"><i data-lucide="message-square"></i><span>Comentarios</span></a>
+    </nav>
+
+    <!-- Seccion: Sistema -->
+    <span class="sidebar__section-label">SISTEMA</span>
+    <nav class="sidebar__nav sidebar__nav--secondary">
+      <a href="usuarios.html" class="sidebar__link" data-tooltip="Usuarios" data-page="usuarios"><i data-lucide="user-cog"></i><span>Usuarios</span></a>
+      <a href="notificaciones.html" class="sidebar__link" data-tooltip="Notificaciones" data-page="notificaciones"><i data-lucide="bell-ring"></i><span>Notificaciones</span></a>
+      <a href="configuracion.html" class="sidebar__link" data-tooltip="Configuracion" data-page="configuracion"><i data-lucide="settings"></i><span>Configuracion</span></a>
+      <a href="ayuda.html" class="sidebar__link" data-tooltip="Ayuda" data-page="ayuda"><i data-lucide="help-circle"></i><span>Ayuda</span></a>
+    </nav>
+
+    <!-- Perfil del usuario administrador -->
+    <div class="sidebar__footer">
+      <div class="sidebar__user">
+        <div class="sidebar__user-avatar">JP</div>
+        <div class="sidebar__user-info"><span class="sidebar__user-name">Juan Perez</span><span class="sidebar__user-role">Administrador</span></div>
+        <button class="sidebar__logout" title="Cerrar sesion"><i data-lucide="log-out"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       CONTENIDO PRINCIPAL — Pedidos / Seguimiento de ordenes
+       ============================================================ -->
+  <main class="main" id="main">
+
+    <!-- ============================================================
+         HEADER — Titulo de pagina, buscador y acciones rapidas
+         ============================================================ -->
+    <header class="header">
+      <div class="header__left">
+        <button class="header__menu-btn" id="menuBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
+        <div class="header__text">
+          <h1 class="header__title">Pedidos</h1>
+          <p class="header__subtitle">Seguimiento de ordenes y envios</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <div class="header__search"><i data-lucide="search"></i><input type="text" placeholder="Buscar pedido..."></div>
+        <button class="theme-toggle" id="themeToggle" title="Cambiar tema"><i data-lucide="moon"></i></button>
+        <button class="header__icon-btn" title="Notificaciones"><i data-lucide="bell"></i><span class="header__badge">7</span></button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ============================================================
+           METRICAS — Resumen de pedidos (total, en proceso, entregados, devoluciones)
+           ============================================================ -->
+      <section class="metrics">
+        <!-- Metrica: Total de pedidos -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Total pedidos</span>
+            <div class="metric__icon metric__icon--blue"><i data-lucide="shopping-cart"></i></div>
+          </div>
+          <span class="metric__value">2,847</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +12.5%</span>
+            <span class="metric__period">este mes</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--blue" style="width:70%"></div></div>
+        </div>
+        <!-- Metrica: Pedidos en proceso -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">En proceso</span>
+            <div class="metric__icon metric__icon--orange"><i data-lucide="truck"></i></div>
+          </div>
+          <span class="metric__value">234</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +31</span>
+            <span class="metric__period">hoy</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--orange" style="width:35%"></div></div>
+        </div>
+        <!-- Metrica: Pedidos entregados exitosamente -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Entregados</span>
+            <div class="metric__icon metric__icon--green"><i data-lucide="check-circle"></i></div>
+          </div>
+          <span class="metric__value">2,489</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> 87.4%</span>
+            <span class="metric__period">tasa de exito</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--green" style="width:87%"></div></div>
+        </div>
+        <!-- Metrica: Devoluciones -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Devoluciones</span>
+            <div class="metric__icon metric__icon--purple"><i data-lucide="rotate-ccw"></i></div>
+          </div>
+          <span class="metric__value">124</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--down"><i data-lucide="trending-down"></i> -2.1%</span>
+            <span class="metric__period">vs mes anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--purple" style="width:12%"></div></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TABLA DE PEDIDOS — Listado completo con filtros de estado y pago
+           ============================================================ -->
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">Todos los pedidos</h2>
+          <div class="card__header-actions">
+            <!-- Filtro: Estado del pedido -->
+            <select class="dropdown" id="filterStatus">
+              <option value="">Todos los estados</option>
+              <option value="Entregado">Entregado</option>
+              <option value="En camino">En camino</option>
+              <option value="Preparando">Preparando</option>
+              <option value="Cancelado">Cancelado</option>
+              <option value="Devuelto">Devuelto</option>
+            </select>
+            <!-- Filtro: Metodo de pago -->
+            <select class="dropdown" id="filterPayment">
+              <option value="">Metodo de pago</option>
+              <option value="Tarjeta">Tarjeta</option>
+              <option value="PayPal">PayPal</option>
+              <option value="Transferencia">Transferencia</option>
+            </select>
+            <!-- Boton: Exportar pedidos -->
+            <button class="btn btn--primary btn--sm"><i data-lucide="download" style="width:14px;height:14px"></i> Exportar</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="table" id="ordersTable">
+            <thead>
+              <tr><th>ID</th><th>Cliente</th><th>Productos</th><th>Fecha</th><th>Pago</th><th>Total</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+              <!-- Pedido #ORD-3127 — Maria Lopez -->
+              <tr>
+                <td class="table__order-id">#ORD-3127</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--pink">ML</div><span>Maria Lopez</span></div></td>
+                <td>iPhone 15 Pro, AirPods Pro</td>
+                <td>6 Mar 2026</td>
+                <td>Tarjeta</td>
+                <td class="table__money">$1,548.00</td>
+                <td><span class="badge badge--success">Entregado</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Pedido #ORD-3126 — Carlos Ruiz -->
+              <tr>
+                <td class="table__order-id">#ORD-3126</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--blue">CR</div><span>Carlos Ruiz</span></div></td>
+                <td>MacBook Air M3</td>
+                <td>5 Mar 2026</td>
+                <td>PayPal</td>
+                <td class="table__money">$1,299.00</td>
+                <td><span class="badge badge--warning">En camino</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Pedido #ORD-3125 — Ana Torres -->
+              <tr>
+                <td class="table__order-id">#ORD-3125</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--green">AT</div><span>Ana Torres</span></div></td>
+                <td>Samsung Galaxy S24, Funda, Vidrio</td>
+                <td>5 Mar 2026</td>
+                <td>Tarjeta</td>
+                <td class="table__money">$1,048.00</td>
+                <td><span class="badge badge--info">Preparando</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Pedido #ORD-3124 — Luis Garcia (cancelado) -->
+              <tr>
+                <td class="table__order-id">#ORD-3124</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--orange">LG</div><span>Luis Garcia</span></div></td>
+                <td>Nike Air Max 90, Calcetines x3</td>
+                <td>4 Mar 2026</td>
+                <td>Transferencia</td>
+                <td class="table__money">$184.00</td>
+                <td><span class="badge badge--danger">Cancelado</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Pedido #ORD-3123 — Sofia Mendez -->
+              <tr>
+                <td class="table__order-id">#ORD-3123</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--purple">SM</div><span>Sofia Mendez</span></div></td>
+                <td>iPad Air, Apple Pencil</td>
+                <td>4 Mar 2026</td>
+                <td>Tarjeta</td>
+                <td class="table__money">$878.00</td>
+                <td><span class="badge badge--success">Entregado</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Pedido #ORD-3122 — Diego Ramos -->
+              <tr>
+                <td class="table__order-id">#ORD-3122</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--blue">DR</div><span>Diego Ramos</span></div></td>
+                <td>Dyson V15 Detect</td>
+                <td>3 Mar 2026</td>
+                <td>PayPal</td>
+                <td class="table__money">$749.00</td>
+                <td><span class="badge badge--success">Entregado</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Pedido #ORD-3121 — Rosa Paredes -->
+              <tr>
+                <td class="table__order-id">#ORD-3121</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--green">RP</div><span>Rosa Paredes</span></div></td>
+                <td>Levi's 501, Camiseta Basica x2</td>
+                <td>3 Mar 2026</td>
+                <td>Tarjeta</td>
+                <td class="table__money">$124.50</td>
+                <td><span class="badge badge--warning">En camino</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Pedido #ORD-3120 — Javier Vega (devuelto) -->
+              <tr>
+                <td class="table__order-id">#ORD-3120</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--pink">JV</div><span>Javier Vega</span></div></td>
+                <td>Apple Watch S9, Correa Sport</td>
+                <td>2 Mar 2026</td>
+                <td>Transferencia</td>
+                <td class="table__money">$448.00</td>
+                <td><span class="badge badge--purple">Devuelto</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Pedido #ORD-3119 — Patricia Campos -->
+              <tr>
+                <td class="table__order-id">#ORD-3119</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--orange">PC</div><span>Patricia Campos</span></div></td>
+                <td>Sony WH-1000XM5</td>
+                <td>1 Mar 2026</td>
+                <td>PayPal</td>
+                <td class="table__money">$349.00</td>
+                <td><span class="badge badge--success">Entregado</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+              <!-- Pedido #ORD-3118 — Miguel Gonzalez -->
+              <tr>
+                <td class="table__order-id">#ORD-3118</td>
+                <td><div class="table__user"><div class="table__avatar table__avatar--purple">MG</div><span>Miguel Gonzalez</span></div></td>
+                <td>Adidas Ultraboost 23</td>
+                <td>28 Feb 2026</td>
+                <td>Tarjeta</td>
+                <td class="table__money">$189.00</td>
+                <td><span class="badge badge--success">Entregado</span></td>
+                <td><div class="table-actions"><button class="table-actions__btn table-actions__btn--view" title="Ver"><i data-lucide="eye" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--edit" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px"></i></button><button class="table-actions__btn table-actions__btn--delete" title="Eliminar"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         FOOTER — Pie de pagina con copyright
+         ============================================================ -->
+    <footer class="page-footer">&copy; 2026 <a href="#">Dashify Store</a>. Todos los derechos reservados.</footer>
+  </main>
+
+  <!-- ============================================================
+       SCRIPTS — jQuery, DataTables, app.js y configuracion de tabla
+       ============================================================ -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+  <script src="app.js"></script>
+
+  <!-- Inicializacion de DataTable para pedidos con filtros de estado y metodo de pago -->
+  <script>
+    $(document).ready(function() {
+      var table = $('#ordersTable').DataTable({
+        language: {
+          search: "Buscar:",
+          lengthMenu: "Mostrar _MENU_ registros",
+          info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+          infoEmpty: "Sin registros",
+          infoFiltered: "(filtrado de _MAX_ registros)",
+          zeroRecords: "No se encontraron resultados",
+          paginate: { first: "Primero", last: "Ultimo", next: "Sig.", previous: "Ant." }
+        },
+        pageLength: 10,
+        ordering: true,
+        responsive: true,
+        order: [[3, 'desc']],
+        columnDefs: [{ orderable: false, searchable: false, targets: -1 }]
+      });
+
+      // Filtro por estado del pedido (columna 6)
+      $('#filterStatus').on('change', function() {
+        table.column(6).search(this.value).draw();
+      });
+      // Filtro por metodo de pago (columna 4)
+      $('#filterPayment').on('change', function() {
+        table.column(4).search(this.value).draw();
+      });
+    });
+  </script>
+</body>
+</html>

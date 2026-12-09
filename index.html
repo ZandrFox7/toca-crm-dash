@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- ============================================================
+       META — Configuracion basica del documento
+       ============================================================ -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Dashify Store</title>
+
+  <!-- ============================================================
+       FUENTES — Google Fonts (Inter + Plus Jakarta Sans)
+       ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- ============================================================
+       ESTILOS — Hoja principal
+       ============================================================ -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- ============================================================
+       SCRIPTS — Chart.js para graficos + Lucide para iconos
+       ============================================================ -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.309.0/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+  <!-- Overlay para el menu movil -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ============================================================
+       SIDEBAR — Menu lateral de navegacion del e-commerce
+       Secciones: Catalogo, Ventas, Marketing, Sistema 
+       ============================================================ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="sidebar__title">Dashify</span>
+    </div>
+    <div class="sidebar__divider"></div>
+
+    <!-- Seccion: Vista general -->
+    <span class="sidebar__section-label">GENERAL</span>
+    <nav class="sidebar__nav">
+      <a href="index.html" class="sidebar__link" data-tooltip="Dashboard" data-page="index"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+      <a href="analiticas.html" class="sidebar__link" data-tooltip="Analiticas" data-page="analiticas"><i data-lucide="bar-chart-3"></i><span>Analiticas</span></a>
+      <a href="reportes.html" class="sidebar__link" data-tooltip="Reportes" data-page="reportes"><i data-lucide="file-text"></i><span>Reportes</span></a>
+      <a href="calendario.html" class="sidebar__link" data-tooltip="Calendario" data-page="calendario"><i data-lucide="calendar"></i><span>Calendario</span></a>
+    </nav>
+
+    <!-- Seccion: Catalogo de productos -->
+    <span class="sidebar__section-label">CATALOGO</span>
+    <nav class="sidebar__nav">
+      <a href="productos.html" class="sidebar__link" data-tooltip="Productos" data-page="productos"><i data-lucide="package"></i><span>Productos</span></a>
+      <a href="inventario.html" class="sidebar__link" data-tooltip="Inventario" data-page="inventario"><i data-lucide="warehouse"></i><span>Inventario</span></a>
+      <a href="categorias.html" class="sidebar__link" data-tooltip="Categorias" data-page="categorias"><i data-lucide="grid-3x3"></i><span>Categorias</span></a>
+      <a href="proveedores.html" class="sidebar__link" data-tooltip="Proveedores" data-page="proveedores"><i data-lucide="truck"></i><span>Proveedores</span></a>
+    </nav>
+
+    <!-- Seccion: Ventas y clientes -->
+    <span class="sidebar__section-label">VENTAS</span>
+    <nav class="sidebar__nav">
+      <a href="pedidos.html" class="sidebar__link" data-tooltip="Pedidos" data-page="pedidos"><i data-lucide="shopping-cart"></i><span>Pedidos</span></a>
+      <a href="clientes.html" class="sidebar__link" data-tooltip="Clientes" data-page="clientes"><i data-lucide="users"></i><span>Clientes</span></a>
+      <a href="descuentos.html" class="sidebar__link" data-tooltip="Descuentos" data-page="descuentos"><i data-lucide="tag"></i><span>Descuentos</span></a>
+      <a href="caja.html" class="sidebar__link" data-tooltip="Caja" data-page="caja"><i data-lucide="wallet"></i><span>Caja</span></a>
+      <a href="comentarios.html" class="sidebar__link" data-tooltip="Comentarios" data-page="comentarios"><i data-lucide="message-square"></i><span>Comentarios</span></a>
+    </nav>
+
+    <!-- Seccion: Sistema -->
+    <span class="sidebar__section-label">SISTEMA</span>
+    <nav class="sidebar__nav sidebar__nav--secondary">
+      <a href="usuarios.html" class="sidebar__link" data-tooltip="Usuarios" data-page="usuarios"><i data-lucide="user-cog"></i><span>Usuarios</span></a>
+      <a href="notificaciones.html" class="sidebar__link" data-tooltip="Notificaciones" data-page="notificaciones"><i data-lucide="bell-ring"></i><span>Notificaciones</span></a>
+      <a href="configuracion.html" class="sidebar__link" data-tooltip="Configuracion" data-page="configuracion"><i data-lucide="settings"></i><span>Configuracion</span></a>
+      <a href="ayuda.html" class="sidebar__link" data-tooltip="Ayuda" data-page="ayuda"><i data-lucide="help-circle"></i><span>Ayuda</span></a>
+    </nav>
+
+    <!-- Perfil del usuario administrador -->
+    <div class="sidebar__footer">
+      <div class="sidebar__user">
+        <div class="sidebar__user-avatar">JP</div>
+        <div class="sidebar__user-info"><span class="sidebar__user-name">Zandr Fox</span><span class="sidebar__user-role">Administrador</span></div>
+        <button class="sidebar__logout" title="Cerrar sesion"><i data-lucide="log-out"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       CONTENIDO PRINCIPAL — Dashboard / Resumen de la tienda
+       ============================================================ -->
+  <main class="main" id="main">
+
+    <!-- ============================================================
+         HEADER — Titulo de pagina, buscador y acciones rapidas
+         ============================================================ -->
+    <header class="header">
+      <div class="header__left">
+        <button class="header__menu-btn" id="menuBtn" aria-label="Abrir menu"><i data-lucide="menu"></i></button>
+        <div class="header__text">
+          <h1 class="header__title">Dashboard</h1>
+          <p class="header__subtitle">Resumen de tu tienda</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <div class="header__search"><i data-lucide="search"></i><input type="text" placeholder="Buscar..."></div>
+        <button class="theme-toggle" id="themeToggle" title="Cambiar tema"><i data-lucide="moon"></i></button>
+        <button class="header__icon-btn" title="Notificaciones"><i data-lucide="bell"></i><span class="header__badge">7</span></button>
+        <button class="header__icon-btn" title="Mensajes"><i data-lucide="mail"></i><span class="header__badge header__badge--small">3</span></button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ============================================================
+           BANNER DE BIENVENIDA — Saludo personalizado y resumen del dia
+           ============================================================ -->
+      <section class="welcome-banner">
+        <div class="welcome-banner__content">
+          <p class="welcome-banner__greeting">Buenos dias</p>
+          <h2 class="welcome-banner__title">Bienvenido de vuelta, Toca.pe</h2>
+          <p class="welcome-banner__subtitle">Resumen de hoy — 6 de marzo, 2026</p>
+        </div>
+        <div class="welcome-banner__stats">
+          <div class="welcome-stat">
+            <span class="welcome-stat__value">$12,480</span>
+            <span class="welcome-stat__label">Ventas hoy</span>
+          </div>
+          <div class="welcome-stat">
+            <span class="welcome-stat__value">89</span>
+            <span class="welcome-stat__label">Pedidos nuevos</span>
+          </div>
+          <div class="welcome-stat">
+            <span class="welcome-stat__value">14</span>
+            <span class="welcome-stat__label">Stock bajo</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           KPIs — Tarjetas de metricas principales del mes
+           ============================================================ -->
+      <section class="metrics">
+        <!-- KPI: Ingresos del mes -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Ingresos del mes</span>
+            <div class="metric__icon metric__icon--blue"><i data-lucide="dollar-sign"></i></div>
+          </div>
+          <span class="metric__value">$184,250</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +18.3%</span>
+            <span class="metric__period">vs mes anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--blue" style="width:78%"></div></div>
+        </div>
+        <!-- KPI: Pedidos totales -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Pedidos totales</span>
+            <div class="metric__icon metric__icon--green"><i data-lucide="shopping-bag"></i></div>
+          </div>
+          <span class="metric__value">2,847</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +12.5%</span>
+            <span class="metric__period">vs mes anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--green" style="width:65%"></div></div>
+        </div>
+        <!-- KPI: Productos en stock -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Productos en stock</span>
+            <div class="metric__icon metric__icon--orange"><i data-lucide="package"></i></div>
+          </div>
+          <span class="metric__value">1,342</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--down"><i data-lucide="trending-down"></i> -4.2%</span>
+            <span class="metric__period">vs semana anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--orange" style="width:52%"></div></div>
+        </div>
+        <!-- KPI: Tasa de conversion -->
+        <div class="card metric">
+          <div class="metric__header">
+            <span class="metric__label">Tasa de conversion</span>
+            <div class="metric__icon metric__icon--purple"><i data-lucide="percent"></i></div>
+          </div>
+          <span class="metric__value">3.8%</span>
+          <div class="metric__footer">
+            <span class="metric__change metric__change--up"><i data-lucide="trending-up"></i> +0.6%</span>
+            <span class="metric__period">vs mes anterior</span>
+          </div>
+          <div class="metric__bar"><div class="metric__bar-fill metric__bar-fill--purple" style="width:38%"></div></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           GRAFICOS — Ventas mensuales (linea) + Ventas por categoria (dona)
+           ============================================================ -->
+      <section class="charts-row">
+        <!-- Grafico: Ventas mensuales -->
+        <div class="card chart-card chart-card--large">
+          <div class="card__header">
+            <h2 class="card__title">Ventas mensuales</h2>
+            <div class="card__header-actions">
+              <select class="dropdown" id="salesPeriod">
+                <option value="2026" selected>2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-wrapper"><canvas id="salesChart"></canvas></div>
+        </div>
+        <!-- Grafico: Ventas por categoria -->
+        <div class="card chart-card">
+          <div class="card__header">
+            <h2 class="card__title">Ventas por categoria</h2>
+          </div>
+          <div class="chart-wrapper"><canvas id="categoryChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TABLAS — Pedidos recientes + Top productos mas vendidos
+           ============================================================ -->
+      <section class="charts-row">
+        <!-- Tabla: Pedidos recientes -->
+        <div class="card chart-card chart-card--large">
+          <div class="card__header">
+            <h2 class="card__title">Pedidos recientes</h2>
+            <a href="pedidos.html" class="card__link">Ver todos</a>
+          </div>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Pedido</th>
+                  <th>Cliente</th>
+                  <th class="hide-mobile">Productos</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="table__order-id">#ORD-3127</td>
+                  <td><div class="table__user"><div class="table__avatar table__avatar--pink">ML</div><span>Maria Lopez</span></div></td>
+                  <td class="hide-mobile">iPhone 15 Pro, AirPods Pro</td>
+                  <td class="table__money">$1,548.00</td>
+                  <td><span class="badge badge--success">Entregado</span></td>
+                </tr>
+                <tr>
+                  <td class="table__order-id">#ORD-3126</td>
+                  <td><div class="table__user"><div class="table__avatar table__avatar--blue">CR</div><span>Carlos Ruiz</span></div></td>
+                  <td class="hide-mobile">MacBook Air M3</td>
+                  <td class="table__money">$1,299.00</td>
+                  <td><span class="badge badge--warning">En camino</span></td>
+                </tr>
+                <tr>
+                  <td class="table__order-id">#ORD-3125</td>
+                  <td><div class="table__user"><div class="table__avatar table__avatar--green">AT</div><span>Ana Torres</span></div></td>
+                  <td class="hide-mobile">Samsung Galaxy S24, Funda</td>
+                  <td class="table__money">$923.00</td>
+                  <td><span class="badge badge--info">Preparando</span></td>
+                </tr>
+                <tr>
+                  <td class="table__order-id">#ORD-3124</td>
+                  <td><div class="table__user"><div class="table__avatar table__avatar--orange">LG</div><span>Luis Garcia</span></div></td>
+                  <td class="hide-mobile">Nike Air Max 90</td>
+                  <td class="table__money">$149.00</td>
+                  <td><span class="badge badge--danger">Cancelado</span></td>
+                </tr>
+                <tr>
+                  <td class="table__order-id">#ORD-3123</td>
+                  <td><div class="table__user"><div class="table__avatar table__avatar--purple">SM</div><span>Sofia Mendez</span></div></td>
+                  <td class="hide-mobile">iPad Air, Apple Pencil</td>
+                  <td class="table__money">$878.00</td>
+                  <td><span class="badge badge--success">Entregado</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Lista: Top 5 productos mas vendidos -->
+        <div class="card chart-card">
+          <div class="card__header">
+            <h2 class="card__title">Top productos</h2>
+          </div>
+          <div class="top-products">
+            <div class="top-product">
+              <span class="top-product__rank">1</span>
+              <div class="top-product__info">
+                <span class="top-product__name">iPhone 15 Pro</span>
+                <span class="top-product__meta">324 vendidos</span>
+              </div>
+              <span class="top-product__revenue">$388,476</span>
+            </div>
+            <div class="top-product">
+              <span class="top-product__rank">2</span>
+              <div class="top-product__info">
+                <span class="top-product__name">MacBook Air M3</span>
+                <span class="top-product__meta">186 vendidos</span>
+              </div>
+              <span class="top-product__revenue">$241,614</span>
+            </div>
+            <div class="top-product">
+              <span class="top-product__rank">3</span>
+              <div class="top-product__info">
+                <span class="top-product__name">AirPods Pro 2</span>
+                <span class="top-product__meta">412 vendidos</span>
+              </div>
+              <span class="top-product__revenue">$102,588</span>
+            </div>
+            <div class="top-product">
+              <span class="top-product__rank">4</span>
+              <div class="top-product__info">
+                <span class="top-product__name">Samsung Galaxy S24</span>
+                <span class="top-product__meta">198 vendidos</span>
+              </div>
+              <span class="top-product__revenue">$173,448</span>
+            </div>
+            <div class="top-product">
+              <span class="top-product__rank">5</span>
+              <div class="top-product__info">
+                <span class="top-product__name">Nike Air Max 90</span>
+                <span class="top-product__meta">289 vendidos</span>
+              </div>
+              <span class="top-product__revenue">$43,061</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           INGRESOS DIARIOS — Grafico de barras con ingresos por dia
+           del mes actual + Mini calendario con eventos destacados
+           ============================================================ -->
+      <section class="charts-row">
+        <!-- Grafico: Ingresos diarios del mes (barras verticales) -->
+        <div class="card chart-card chart-card--large">
+          <div class="card__header">
+            <h2 class="card__title">Ingresos por dia</h2>
+            <div class="card__header-actions">
+              <select class="dropdown" id="dailyPeriod">
+                <option value="mar" selected>Marzo 2026</option>
+                <option value="feb">Febrero 2026</option>
+                <option value="ene">Enero 2026</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-wrapper"><canvas id="dailyRevenueChart"></canvas></div>
+        </div>
+
+        <!-- ============================================================
+             MINI CALENDARIO — Calendario compacto del mes actual
+             Muestra los dias del mes con el dia actual resaltado
+             y puntos de colores para los dias con eventos.
+             Enlaza a la pagina completa de calendario.
+             ============================================================ -->
+        <div class="card chart-card">
+          <div class="card__header">
+            <h2 class="card__title">Calendario</h2>
+            <a href="calendario.html" class="card__link">Ver completo</a>
+          </div>
+          <div class="mini-cal">
+            <!-- Cabecera: mes y flechas de navegacion -->
+            <div class="mini-cal__header">
+              <span class="mini-cal__month">Marzo 2026</span>
+            </div>
+            <!-- Grid de 7 columnas con los dias de la semana -->
+            <div class="mini-cal__grid">
+              <!-- Nombres de los dias -->
+              <span class="mini-cal__day-name">Lu</span>
+              <span class="mini-cal__day-name">Ma</span>
+              <span class="mini-cal__day-name">Mi</span>
+              <span class="mini-cal__day-name">Ju</span>
+              <span class="mini-cal__day-name">Vi</span>
+              <span class="mini-cal__day-name">Sa</span>
+              <span class="mini-cal__day-name">Do</span>
+
+              <!-- Dias del mes anterior (atenuados) -->
+              <span class="mini-cal__day mini-cal__day--muted">23</span>
+              <span class="mini-cal__day mini-cal__day--muted">24</span>
+              <span class="mini-cal__day mini-cal__day--muted">25</span>
+              <span class="mini-cal__day mini-cal__day--muted">26</span>
+              <span class="mini-cal__day mini-cal__day--muted">27</span>
+              <span class="mini-cal__day mini-cal__day--muted">28</span>
+              <!-- Dias del mes actual -->
+              <span class="mini-cal__day">1</span>
+              <span class="mini-cal__day mini-cal__day--event">2</span>
+              <span class="mini-cal__day">3</span>
+              <span class="mini-cal__day mini-cal__day--event">4</span>
+              <span class="mini-cal__day">5</span>
+              <!-- Dia actual resaltado con circulo azul -->
+              <span class="mini-cal__day mini-cal__day--today">6</span>
+              <span class="mini-cal__day">7</span>
+              <span class="mini-cal__day">8</span>
+              <span class="mini-cal__day">9</span>
+              <span class="mini-cal__day mini-cal__day--event">10</span>
+              <span class="mini-cal__day">11</span>
+              <span class="mini-cal__day mini-cal__day--event">12</span>
+              <span class="mini-cal__day">13</span>
+              <span class="mini-cal__day">14</span>
+              <span class="mini-cal__day mini-cal__day--event">15</span>
+              <span class="mini-cal__day">16</span>
+              <span class="mini-cal__day">17</span>
+              <span class="mini-cal__day mini-cal__day--event">18</span>
+              <span class="mini-cal__day">19</span>
+              <span class="mini-cal__day mini-cal__day--event">20</span>
+              <span class="mini-cal__day">21</span>
+              <span class="mini-cal__day">22</span>
+              <span class="mini-cal__day">23</span>
+              <span class="mini-cal__day mini-cal__day--event">24</span>
+              <span class="mini-cal__day">25</span>
+              <span class="mini-cal__day">26</span>
+              <span class="mini-cal__day mini-cal__day--event">27</span>
+              <span class="mini-cal__day">28</span>
+              <span class="mini-cal__day">29</span>
+              <span class="mini-cal__day">30</span>
+              <span class="mini-cal__day mini-cal__day--event">31</span>
+              <!-- Dias del mes siguiente (atenuados) -->
+              <span class="mini-cal__day mini-cal__day--muted">1</span>
+              <span class="mini-cal__day mini-cal__day--muted">2</span>
+              <span class="mini-cal__day mini-cal__day--muted">3</span>
+              <span class="mini-cal__day mini-cal__day--muted">4</span>
+              <span class="mini-cal__day mini-cal__day--muted">5</span>
+            </div>
+
+            <!-- Proximos eventos resumidos debajo del calendario -->
+            <div class="mini-cal__events">
+              <div class="mini-cal__event">
+                <span class="mini-cal__event-dot" style="background: var(--accent-purple);"></span>
+                <span class="mini-cal__event-text">Revision KPIs — Hoy 10:00</span>
+              </div>
+              <div class="mini-cal__event">
+                <span class="mini-cal__event-dot" style="background: var(--color-warning);"></span>
+                <span class="mini-cal__event-text">Promo Flash — Mar 10</span>
+              </div>
+              <div class="mini-cal__event">
+                <span class="mini-cal__event-dot" style="background: var(--accent-blue);"></span>
+                <span class="mini-cal__event-text">Capacitacion — Mar 12</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           GRAFICOS ADICIONALES — Ingresos vs Gastos (barras) + Visitantes (area)
+           ============================================================ -->
+      <section class="charts-row">
+        <!-- Grafico: Comparativa Ingresos vs Gastos mensual (barras agrupadas) -->
+        <div class="card chart-card chart-card--large">
+          <div class="card__header">
+            <h2 class="card__title">Ingresos vs Gastos</h2>
+          </div>
+          <div class="chart-wrapper"><canvas id="incomeExpenseChart"></canvas></div>
+        </div>
+        <!-- Grafico: Visitantes semanales del sitio (area) -->
+        <div class="card chart-card">
+          <div class="card__header">
+            <h2 class="card__title">Visitantes del sitio</h2>
+          </div>
+          <div class="chart-wrapper"><canvas id="visitorsChart"></canvas></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ============================================================
+         FOOTER — Pie de pagina con copyright
+         ============================================================ -->
+    <footer class="page-footer">&copy; 2026 <a href="#">Dashify Store</a>. Todos los derechos reservados.</footer>
+  </main>
+
+  <!-- ============================================================
+       SCRIPTS — app.js (sidebar, tema, dropdowns, graficos)
+       ============================================================ -->
+  <script src="app.js"></script>
+</body>
+</html>
